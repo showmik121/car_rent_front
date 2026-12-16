@@ -1,0 +1,112 @@
+import { ArrowLeftRight, Bell, CalendarDays, Users } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { MapSketch } from '../components/MapSketch'
+import { Avatar, CarImage, Chip, PrimaryButton } from '../components/ui'
+import { VEHICLES, VEHICLE_ORDER } from '../data/vehicles'
+import { bn } from '../lib/format'
+import type { VehicleType } from '../types'
+
+type Day = 'today' | 'tomorrow'
+
+export default function Home() {
+  const nav = useNavigate()
+  const [type, setType] = useState<VehicleType>('hiace')
+  const [day, setDay] = useState<Day>('today')
+  const [toDhaka, setToDhaka] = useState(true)
+
+  const from = toDhaka ? 'কাপাসিয়া বাজার স্ট্যান্ড' : 'ঢাকা'
+  const to = toDhaka ? 'ঢাকা' : 'কাপাসিয়া বাজার স্ট্যান্ড'
+
+  return (
+    <>
+      <header className="flex items-center gap-3 px-5 pb-1.5 pt-4">
+        <Avatar initial="র" size={48} accent />
+        <div className="flex-1">
+          <h1 className="text-xl font-bold leading-tight">স্বাগতম, রহিম</h1>
+          <p className="text-[13px] text-mu">আজ কোথায় যাবেন?</p>
+        </div>
+        <button type="button" aria-label="নোটিফিকেশন" className="relative flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-surf">
+          <Bell size={21} />
+          <span className="absolute right-3 top-[11px] h-2 w-2 rounded-full border-[1.5px] border-ink bg-lime" />
+        </button>
+      </header>
+
+      <main className="flex flex-col gap-3.5 px-5">
+        <section aria-label="গাড়ির ধরন" className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5">
+          {VEHICLE_ORDER.map((t) => {
+            const v = VEHICLES[t]
+            const on = t === type
+            return (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setType(t)}
+                className={`flex w-[86px] shrink-0 flex-col items-center gap-0.5 rounded-[18px] border-2 px-1 pb-2 pt-2.5 ${on ? 'border-lime bg-surf2' : 'border-transparent bg-surf'}`}
+              >
+                <CarImage type={t} width={68} />
+                <span className="text-sm font-bold leading-tight">{v.name}</span>
+                <span className={`text-[11px] ${on ? 'text-lime' : 'text-mu'}`}>{bn(v.seats)} আসন</span>
+              </button>
+            )
+          })}
+        </section>
+
+        <section className="rounded-[26px] bg-surf p-2.5">
+          <div className="h-[140px] overflow-hidden rounded-[18px]">
+            <MapSketch />
+          </div>
+          <div className="flex items-center gap-3 px-1.5 py-2">
+            <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
+              <span className="h-2.5 w-2.5 rounded-full bg-white" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-mu">পিকআপ</p>
+              <p className="font-bold leading-tight">{from}</p>
+            </div>
+            <button type="button" aria-label="পিকআপ ও গন্তব্য বদলান" onClick={() => setToDhaka((x) => !x)} className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-bg">
+              <ArrowLeftRight size={17} />
+            </button>
+          </div>
+          <div className="ml-14 mr-1.5 h-px bg-line" />
+          <div className="flex items-center gap-3 px-1.5 py-2">
+            <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
+              <span className="h-[11px] w-[11px] rounded-[2px] border-2 border-ink bg-lime" />
+            </div>
+            <div className="flex-1">
+              <p className="text-xs text-mu">গন্তব্য</p>
+              <p className="font-bold leading-tight">{to}</p>
+            </div>
+          </div>
+          <div className="flex gap-2 px-1 pb-3 pt-1.5">
+            <Chip onCard active={day === 'today'} onClick={() => setDay('today')}>আজ</Chip>
+            <Chip onCard active={day === 'tomorrow'} onClick={() => setDay('tomorrow')}>কাল</Chip>
+            <Chip onCard>
+              <CalendarDays size={16} aria-hidden="true" />
+              তারিখ বাছুন
+            </Chip>
+          </div>
+          <PrimaryButton onClick={() => nav(`/choose?type=${type}&day=${day}`)}>গাড়ি খুঁজুন</PrimaryButton>
+        </section>
+
+        <section className="grid grid-cols-2 gap-2.5">
+          <Shortcut to="/share" title="সিট শেয়ার" sub="ভাড়া ভাগ করুন" icon={<Users size={22} />} />
+          <Shortcut to="/return" title="ফিরতি ট্রিপ" sub="কম ভাড়ায় ফেরা" icon={<ArrowLeftRight size={22} />} />
+        </section>
+      </main>
+    </>
+  )
+}
+
+function Shortcut({ to, title, sub, icon }: { to: string; title: string; sub: string; icon: React.ReactNode }) {
+  return (
+    <Link to={to} className="flex items-center gap-2.5 rounded-[20px] bg-surf p-3">
+      <span className="flex h-11 w-11 items-center justify-center rounded-[40%_60%_55%_45%] bg-lime text-ink">{icon}</span>
+      <span>
+        <span className="block font-bold leading-tight">{title}</span>
+        <span className="block text-xs text-mu">{sub}</span>
+      </span>
+    </Link>
+  )
+}

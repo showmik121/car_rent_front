@@ -1,0 +1,135 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { CalendarDays, Clock, Lock, MessageSquare, Minus, Phone, Plus, User } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { confirmBooking, getDriver, requestBookingQuote } from '../api'
+import { Loading, PageHeader, PrimaryButton } from '../components/ui'
+import { VEHICLES } from '../data/vehicles'
+import { bn, taka } from '../lib/format'
+
+export default function Booking() {
+  const { driverId = '' } = useParams()
+  const nav = useNavigate()
+  const { data: d } = useQuery({ queryKey: ['driver', driverId], queryFn: () => getDriver(driverId) })
+  // বুকিং পেজ খুললেই অনুরোধ যায়; ভাড়া শুধু এখানে আসে
+  const { data: quote, isLoading: quoteLoading } = useQuery({ queryKey: ['quote', driverId], queryFn: () => requestBookingQuote(driverId) })
+
+  const [passengers, setPassengers] = useState(3)
+  const [finalFare, setFinalFare] = useState('')
+  const maxSeats = d ? VEHICLES[d.vehicleType].seats : 10
+
+  const confirm = useMutation({
+    mutationFn: confirmBooking,
+    onSuccess: () => nav('/trip'),
+  })
+
+  const fareNumber = Number(finalFare.replace(/[^0-9]/g, ''))
+  const fareValid = fareNumber >= 500 && fareNumber <= 10000
+
+  if (!d) return <Loading />
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <PageHeader title="বুকিং" sub={`${d.name} · ${d.model}`} />
+      <form
+        className="flex flex-1 flex-col gap-3.5 px-5 pb-5"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!fareValid) return
+          confirm.mutate({ driverId, date: 'আজ', time: 'বিকাল ৩:০০', pickup: 'কাপাসিয়া বাজার স্ট্যান্ড', passengers, agreedFare: fareNumber })
+        }}
+      >
+        <div className="flex gap-3 rounded-3xl bg-surf p-4">
+          <div className="flex flex-col items-center pt-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-white" />
+            <span className="my-1 h-[30px] border-l-2 border-dashed border-[#55555C]" />
+            <span className="h-[11px] w-[11px] rounded-[2px] border-2 border-ink bg-lime" />
+          </div>
+          <div className="flex flex-1 flex-col gap-3.5">
+            <div>
+              <p className="text-xs text-mu">পিকআপ</p>
+              <p className="font-bold leading-tight">{d.stand}</p>
+            </div>
+            <div>
+              <p className="text-xs text-mu">গন্তব্য</p>
+              <p className="font-bold leading-tight">ঢাকা</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Tile icon={<CalendarDays size={20} />} label="তারিখ" value="আজ, ১৬ ডিসেম্বর" />
+          <Tile icon={<Clock size={20} />} label="সময়" value="বিকাল ৩:০০" />
+        </div>
+
+        <div className="flex items-center gap-2.5 rounded-[18px] bg-surf py-2 pl-3.5 pr-2">
+          <User size={20} aria-hidden="true" />
+          <div className="flex-1">
+            <p className="text-xs text-mu">যাত্রী</p>
+            <p className="font-bold" aria-live="polite">{bn(passengers)} জন</p>
+          </div>
+          <button type="button" aria-label="যাত্রী কমান" disabled={passengers <= 1} onClick={() => setPassengers((p) => p - 1)} className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg disabled:opacity-40">
+            <Minus size={18} />
+          </button>
+          <button type="button" aria-label="যাত্রী বাড়ান" disabled={passengers >= maxSeats} onClick={() => setPassengers((p) => p + 1)} className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-white text-ink disabled:opacity-40">
+            <Plus size={18} />
+          </button>
+        </div>
+
+        <section aria-label="ড্রাইভারের ভাড়া" className="rounded-3xl bg-surf2 px-[18px] py-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-sm font-semibold">
+              <Lock size={16} className="text-lime" aria-hidden="true" /> ড্রাইভারের ভাড়া
+            </p>
+            <p className="text-xs text-[#BDBCB6]">শুধু আপনি ও অ্যাডমিন দেখছেন</p>
+          </div>
+          <p className="mt-1 text-4xl font-bold leading-tight text-lime">{quoteLoading || !quote ? '…' : taka(quote.listedFare)}</p>
+          <p className="text-[13px] text-[#D6D5CF]">দরদাম করা যায়, ড্রাইভারের সাথে কথা বলুন।</p>
+          <div className="mt-3 flex gap-2">
+            <a href="tel:" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 text-sm font-semibold">
+              <Phone size={16} aria-hidden="true" /> কল
+            </a>
+            <a href="https://wa.me/" target="_blank" rel="noreferrer" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 text-sm font-semibold">
+              <MessageSquare size={16} aria-hidden="true" /> WhatsApp
+            </a>
+          </div>
+        </section>
+
+        <div className="rounded-[18px] border-[1.5px] border-lime bg-surf px-3.5 py-2.5">
+          <label htmlFor="final-fare" className="block text-xs text-mu">চূড়ান্ত ভাড়া (কথা বলে লিখুন)</label>
+          <div className="flex items-center gap-1 text-lg font-bold">
+            <span aria-hidden="true">৳</span>
+            <input
+              id="final-fare"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder={quote ? bn(quote.listedFare) : ''}
+              value={finalFare}
+              onChange={(e) => setFinalFare(e.target.value)}
+              className="w-full bg-transparent outline-none placeholder:text-[#5A5A60]"
+            />
+          </div>
+        </div>
+        {finalFare && !fareValid && <p className="-mt-2 text-[13px] text-[#FF9C8A]">সঠিক ভাড়া লিখুন (৫০০ থেকে ১০,০০০ টাকা)।</p>}
+
+        <div className="flex-1" />
+        <PrimaryButton type="submit" disabled={!fareValid || confirm.isPending}>
+          {confirm.isPending ? 'পাঠানো হচ্ছে…' : 'কনফার্ম করুন'}
+        </PrimaryButton>
+        <p className="-mt-1.5 text-center text-xs text-mu">দুই পক্ষ কনফার্ম করলে বুকিং ঠিক হয়</p>
+      </form>
+    </div>
+  )
+}
+
+function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-[18px] bg-surf px-3.5 py-2.5">
+      <span aria-hidden="true">{icon}</span>
+      <div>
+        <p className="text-xs text-mu">{label}</p>
+        <p className="text-[15px] font-bold leading-tight">{value}</p>
+      </div>
+    </div>
+  )
+}

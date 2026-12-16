@@ -1,0 +1,43 @@
+// নকল ডাটা। ব্যাকএন্ড এলে src/api/index.ts-এর ফাংশনগুলো সত্যিকার API কল করবে, পেজগুলো বদলাতে হবে না।
+import type { DriverBooking, DriverPublic, DriverStats, ReturnPost, SeatSharePost, Trip } from '../types'
+
+export const DRIVERS: DriverPublic[] = [
+  { id: 'd1', name: 'করিম ভাই', initial: 'ক', rating: 4.9, trips: 120, vehicleType: 'hiace', model: 'টয়োটা হায়েস', year: 2019, features: ['এসি', '১০ আসন'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+  { id: 'd2', name: 'রহিম মিয়া', initial: 'র', rating: 4.8, trips: 95, vehicleType: 'premio', model: 'টয়োটা প্রিমিও', year: 2018, features: ['এসি', '৪ আসন'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+  { id: 'd3', name: 'জাহিদ ভাই', initial: 'জ', rating: 4.6, trips: 68, vehicleType: 'noah', model: 'টয়োটা নোহা', year: 2017, features: ['এসি', '৭ আসন'], condition: 'মোটামুটি', stand: 'বাসস্ট্যান্ড', availability: { kind: 'at', time: '১০টায়' }, verified: true },
+  { id: 'd4', name: 'সোহেল ভাই', initial: 'স', rating: 4.5, trips: 42, vehicleType: 'allion', model: 'টয়োটা অ্যালিয়ন', year: 2020, features: ['এসি', '৪ আসন'], condition: 'নতুন', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+  { id: 'd5', name: 'মামুন ভাই', initial: 'মা', rating: 4.7, trips: 81, vehicleType: 'axio', model: 'টয়োটা এক্সিও', year: 2019, features: ['এসি', '৪ আসন'], condition: 'ভালো', stand: 'বাসস্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+  { id: 'd6', name: 'বাবুল ভাই', initial: 'বা', rating: 4.4, trips: 37, vehicleType: 'fielder', model: 'টয়োটা ফিল্ডার', year: 2016, features: ['এসি', '৪ আসন', 'বড় লাগেজ'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'at', time: '১২টায়' }, verified: true },
+  { id: 'd7', name: 'আলমগীর ভাই', initial: 'আ', rating: 4.8, trips: 150, vehicleType: 'hiace', model: 'টয়োটা হায়েস', year: 2021, features: ['এসি', '১২ আসন'], condition: 'নতুন', stand: 'বাসস্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+]
+
+/** সার্ভারে থাকবে, পাবলিক API ফেরত দেবে না। শুধু বুকিং কোটে আসে। */
+export const PRIVATE_FARES: Record<string, number> = {
+  d1: 2400, d2: 2300, d3: 2350, d4: 2500, d5: 2200, d6: 2250, d7: 2500,
+}
+
+export const SHARE_POSTS: SeatSharePost[] = [
+  { id: 's1', hostName: 'সুমি আপা', hostInitial: 'সু', departAt: 'আজ দুপুর ২:৩০', pickup: 'কাপাসিয়া বাজার', seats: 2, askingPrice: 800 },
+  { id: 's2', hostName: 'রফিক ভাই', hostInitial: 'র', departAt: 'আজ বিকাল ৩:০০', pickup: 'বাসস্ট্যান্ড', seats: 1, askingPrice: 1000 },
+  { id: 's3', hostName: 'নাজমা আপা', hostInitial: 'ন', departAt: 'কাল সকাল ৮:০০', pickup: 'কাপাসিয়া বাজার', seats: 2, askingPrice: 850 },
+]
+
+const now = Date.now()
+const min = 60_000
+export const RETURN_POSTS: ReturnPost[] = [
+  { id: 'r1', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', rating: 4.9, vehicleType: 'hiace', seatsFree: 2, postedAt: now - 40 * min, expiresAt: now + 80 * min },
+  { id: 'r2', driverId: 'd3', driverName: 'জাহিদ ভাই', driverInitial: 'জ', rating: 4.6, vehicleType: 'noah', seatsFree: 1, postedAt: now - 80 * min, expiresAt: now + 40 * min },
+  { id: 'r3', driverId: 'd2', driverName: 'রহিম মিয়া', driverInitial: 'র', rating: 4.8, vehicleType: 'premio', seatsFree: 3, postedAt: now - 10 * min, expiresAt: now + 110 * min },
+]
+
+export const MY_TRIP: Trip = {
+  id: 't1', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', vehicleType: 'hiace', model: 'টয়োটা হায়েস', departAt: 'আজ বিকাল ৩:০০', agreedFare: 2300, step: 'departing',
+}
+
+export const DRIVER_BOOKINGS: DriverBooking[] = [
+  { id: 'b1', passengerName: 'সুমি আপা', passengerInitial: 'সু', when: 'আজ ৩:০০', passengers: 3, status: 'new' },
+  { id: 'b2', passengerName: 'রফিক ভাই', passengerInitial: 'র', when: 'কাল ৮:০০', passengers: 2, status: 'pending' },
+  { id: 'b3', passengerName: 'নাজমা আপা', passengerInitial: 'না', when: 'আজ ১২:০০', passengers: 3, status: 'confirmed', agreedFare: 2300 },
+]
+
+export const DRIVER_STATS: DriverStats = { weekTrips: 18, rating: 4.9, dues: 900 }

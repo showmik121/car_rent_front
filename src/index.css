@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", system-ui, sans-serif;
+
+  --color-bg: #0c0c0d;
+  --color-surf: #1c1c1f;
+  --color-surf2: #2a2a2e;
+  --color-line: #2e2e32;
+  --color-mu: #a3a39e;
+  --color-lime: #d7f25a;
+  --color-ink: #0c0c0d;
+  --color-ok: #7be3a4;
+  --color-okbg: #1e3529;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -1,0 +1,48 @@
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { DriverLayout, PassengerLayout, PlainLayout } from './components/Layout'
+import Booking from './pages/Booking'
+import ChooseRide from './pages/ChooseRide'
+import DriverProfile from './pages/DriverProfile'
+import Drivers from './pages/Drivers'
+import DriverDashboard from './pages/driver/Dashboard'
+import Home from './pages/Home'
+import MyTrip from './pages/MyTrip'
+import Placeholder from './pages/Placeholder'
+import ReturnTrips from './pages/ReturnTrips'
+import SeatShare from './pages/SeatShare'
+
+const router = createBrowserRouter([
+  {
+    element: <PassengerLayout />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/drivers', element: <Drivers /> },
+      { path: '/share', element: <SeatShare /> },
+      { path: '/return', element: <ReturnTrips /> },
+      { path: '/trip', element: <MyTrip /> },
+    ],
+  },
+  {
+    element: <PlainLayout />,
+    children: [
+      { path: '/choose', element: <ChooseRide /> },
+      { path: '/drivers/:id', element: <DriverProfile /> },
+      { path: '/book/:driverId', element: <Booking /> },
+    ],
+  },
+  {
+    path: '/driver',
+    element: <DriverLayout />,
+    children: [
+      { index: true, element: <DriverDashboard /> },
+      { path: 'bookings', element: <Placeholder title="বুকিং" /> },
+      { path: 'return', element: <Placeholder title="ফিরতি পোস্ট" /> },
+      { path: 'bill', element: <Placeholder title="সাপ্তাহিক বিল" /> },
+    ],
+  },
+  { path: '*', element: <PlainLayout />, children: [{ path: '*', element: <Placeholder title="পেজ পাওয়া যায়নি" /> }] },
+])
+
+export default function App() {
+  return <RouterProvider router={router} />
+}
