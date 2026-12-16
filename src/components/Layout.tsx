@@ -24,7 +24,7 @@ export const CONTAINER = 'mx-auto w-full max-w-[480px] md:max-w-3xl lg:max-w-6xl
 export function Logo({ className = '' }: { className?: string }) {
   return (
     <Link to="/" className={`block ${className}`} aria-label="GariTrip হোম">
-      <img src="/logo.svg" alt="GariTrip" className="h-9 w-auto" />
+      <img src="/logo.png" alt="GariTrip" className="h-8 w-auto" />
     </Link>
   )
 }
