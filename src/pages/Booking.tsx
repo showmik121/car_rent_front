@@ -3,17 +3,12 @@ import { Clock, Lock, MessageSquare, Minus, Phone, Plus, User } from 'lucide-rea
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { confirmBooking, getDriver, requestBookingQuote } from '../api'
-import { Chip, Loading, PageHeader, PrimaryButton } from '../components/ui'
+import { TimeSheet } from '../components/TimeSheet'
+import { Loading, PageHeader, PrimaryButton } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
 import { bn, taka } from '../lib/format'
 import { useRoute } from '../lib/route'
-
-const SLOTS = Array.from({ length: 17 }, (_, i) => i + 6) // সকাল ৬টা থেকে রাত ১০টা
-
-function slotLabel(h: number) {
-  const part = h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'
-  return `${part} ${bn(h % 12 === 0 ? 12 : h % 12)}:০০`
-}
+import { dayLabel, formatWhen, setWhen, timeLabel, useWhen } from '../lib/schedule'
 
 export default function Booking() {
   const route = useRoute()
@@ -25,8 +20,8 @@ export default function Booking() {
 
   const [passengers, setPassengers] = useState(3)
   const [finalFare, setFinalFare] = useState('')
-  const [day, setDay] = useState<'আজ' | 'কাল'>('আজ')
-  const [hour, setHour] = useState(15)
+  const when = useWhen()
+  const [timeOpen, setTimeOpen] = useState(false)
   const maxSeats = d ? VEHICLES[d.vehicleType].seats : 10
 
   const confirm = useMutation({
@@ -52,7 +47,7 @@ export default function Booking() {
         onSubmit={(e) => {
           e.preventDefault()
           if (!fareValid) return
-          confirm.mutate({ driverId, date: day, time: slotLabel(hour), pickup: route.from, passengers, agreedFare: fareNumber })
+          confirm.mutate({ driverId, date: when == null ? 'আজ' : dayLabel(when), time: when == null ? 'এখনই' : timeLabel(when), pickup: route.from, passengers, agreedFare: fareNumber })
         }}
       >
         <div className="contents lg:flex lg:flex-col lg:gap-3.5">
@@ -74,17 +69,14 @@ export default function Booking() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Chip active={day === 'আজ'} onClick={() => setDay('আজ')}>আজ</Chip>
-          <Chip active={day === 'কাল'} onClick={() => setDay('কাল')}>কাল</Chip>
-          <label className="relative ml-auto flex h-[38px] items-center gap-2 rounded-full bg-surf pl-3.5 pr-3 text-sm font-semibold">
-            <Clock size={16} aria-hidden="true" />
-            <span className="sr-only">সময়</span>
-            <select value={hour} onChange={(e) => setHour(Number(e.target.value))} className="appearance-none bg-transparent pr-1 outline-none">
-              {SLOTS.map((h) => <option key={h} value={h} className="bg-surf text-white">{slotLabel(h)}</option>)}
-            </select>
-          </label>
-        </div>
+        <button type="button" onClick={() => setTimeOpen(true)} className="flex items-center gap-2.5 rounded-[18px] bg-surf px-3.5 py-2.5 text-left">
+          <Clock size={20} aria-hidden="true" />
+          <span className="flex-1">
+            <span className="block text-xs text-mu">কখন</span>
+            <span className="block font-bold">{formatWhen(when)}</span>
+          </span>
+          <span className="text-sm font-semibold text-lime">বদলান</span>
+        </button>
 
         <div className="flex items-center gap-2.5 rounded-[18px] bg-surf py-2 pl-3.5 pr-2">
           <User size={20} aria-hidden="true" />
@@ -139,6 +131,7 @@ export default function Booking() {
         </PrimaryButton>
         </div>
       </form>
+      {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false) }} onClose={() => setTimeOpen(false)} />}
     </div>
   )
 }

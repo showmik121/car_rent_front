@@ -1,7 +1,9 @@
 import { ArrowLeftRight, Bell, CalendarDays, Users } from 'lucide-react'
 import { useState } from 'react'
 import { PlacePicker } from '../components/PlacePicker'
+import { TimeSheet } from '../components/TimeSheet'
 import { setRoute, useRoute } from '../lib/route'
+import { formatWhen, setWhen, useWhen } from '../lib/schedule'
 import { Link, useNavigate } from 'react-router-dom'
 import { MapSketch } from '../components/MapSketch'
 import { Avatar, CarImage, Chip, PrimaryButton } from '../components/ui'
@@ -9,12 +11,11 @@ import { VEHICLES, VEHICLE_ORDER } from '../data/vehicles'
 import { bn } from '../lib/format'
 import type { VehicleType } from '../types'
 
-type Day = 'today' | 'tomorrow'
-
 export default function Home() {
   const nav = useNavigate()
   const [type, setType] = useState<VehicleType>('hiace')
-  const [day, setDay] = useState<Day>('today')
+  const when = useWhen()
+  const [timeOpen, setTimeOpen] = useState(false)
   const { from, to } = useRoute()
   const [editing, setEditing] = useState<'from' | 'to' | null>(null)
 
@@ -89,14 +90,13 @@ export default function Home() {
             />
           )}
           <div className="flex gap-2 px-1 pb-3 pt-1.5">
-            <Chip onCard active={day === 'today'} onClick={() => setDay('today')}>আজ</Chip>
-            <Chip onCard active={day === 'tomorrow'} onClick={() => setDay('tomorrow')}>কাল</Chip>
-            <Chip onCard>
+            <Chip onCard active={when == null} onClick={() => setWhen(null)}>এখনই</Chip>
+            <Chip onCard active={when != null} onClick={() => setTimeOpen(true)}>
               <CalendarDays size={16} aria-hidden="true" />
-              তারিখ বাছুন
+              {when == null ? 'সময় ঠিক করুন' : formatWhen(when)}
             </Chip>
           </div>
-          <PrimaryButton onClick={() => nav(`/choose?type=${type}&day=${day}`)}>গাড়ি খুঁজুন</PrimaryButton>
+          <PrimaryButton onClick={() => nav(`/choose?type=${type}`)}>গাড়ি খুঁজুন</PrimaryButton>
         </section>
 
         <section className="grid grid-cols-2 gap-2.5">
@@ -109,6 +109,7 @@ export default function Home() {
           <MapSketch tall />
         </aside>
       </main>
+      {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false) }} onClose={() => setTimeOpen(false)} />}
     </>
   )
 }
