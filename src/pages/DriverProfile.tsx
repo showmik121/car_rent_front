@@ -17,10 +17,10 @@ export default function DriverProfile() {
   const v = VEHICLES[d.vehicleType]
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="relative h-[290px] shrink-0 overflow-hidden">
-        <div className="absolute -right-12 -top-2 h-[236px] w-[236px] rounded-full bg-lime" aria-hidden="true" />
-        <div className="absolute inset-x-0 top-[238px] h-0.5 bg-[#3A3A40]" aria-hidden="true" />
+    <div className="flex min-h-dvh flex-col lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-start lg:gap-6 lg:px-5">
+      <div className="relative h-[290px] shrink-0 overflow-hidden lg:sticky lg:top-20 lg:h-[520px] lg:rounded-[28px] lg:bg-surf">
+        <div className="absolute -right-12 -top-2 h-[236px] w-[236px] rounded-full bg-lime lg:right-6 lg:top-16 lg:h-[340px] lg:w-[340px]" aria-hidden="true" />
+        <div className="absolute inset-x-0 top-[238px] h-0.5 bg-[#3A3A40] lg:top-[400px]" aria-hidden="true" />
         <div className="absolute inset-x-5 top-4 flex justify-between">
           <button type="button" aria-label="পেছনে" onClick={() => nav(-1)} className="flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-surf">
             <ChevronLeft size={22} />
@@ -29,12 +29,12 @@ export default function DriverProfile() {
             <Heart size={20} />
           </button>
         </div>
-        <div className="absolute inset-x-0 top-[76px] flex justify-center">
-          <CarImage type={d.vehicleType} width={330} />
+        <div className="absolute inset-x-0 top-[76px] flex justify-center lg:top-[150px]">
+          <CarImage type={d.vehicleType} width={330} className="lg:!w-[440px]" />
         </div>
       </div>
 
-      <div className="relative -mt-[26px] flex flex-1 flex-col gap-3.5 rounded-t-[30px] bg-surf px-5 pb-5 pt-[22px]">
+      <div className="relative -mt-[26px] flex flex-1 flex-col gap-3.5 rounded-t-[30px] bg-surf px-5 pb-5 pt-[22px] lg:mt-0 lg:min-h-[520px] lg:rounded-[28px] lg:p-7">
         <div className="flex items-center gap-3">
           <Avatar initial={d.initial} size={54} accent />
           <div className="flex-1">

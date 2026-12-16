@@ -21,19 +21,19 @@ export default function ChooseRide() {
   const recommended: VehicleType = 'hiace'
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className="relative h-[190px] shrink-0">
-        <MapSketch />
+    <div className="flex min-h-dvh flex-col lg:grid lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-6 lg:px-5">
+      <div className="relative h-[190px] shrink-0 lg:sticky lg:top-20 lg:aspect-[330/240] lg:h-auto lg:overflow-hidden lg:rounded-[28px]">
+        <MapSketch tall />
         <button type="button" aria-label="পেছনে" onClick={() => nav(-1)} className="absolute left-4 top-4 flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-surf">
           <ChevronLeft size={22} />
         </button>
       </div>
 
-      <div className="relative -mt-7 flex flex-1 flex-col rounded-t-[26px] bg-surf shadow-[0_-6px_20px_rgba(0,0,0,.4)]">
-        <div className="mx-auto mt-2.5 h-[5px] w-11 rounded bg-[#3A3A40]" aria-hidden="true" />
+      <div className="relative -mt-7 flex flex-1 flex-col rounded-t-[26px] bg-surf shadow-[0_-6px_20px_rgba(0,0,0,.4)] lg:mt-0 lg:rounded-[28px] lg:shadow-none">
+        <div className="mx-auto mt-2.5 h-[5px] w-11 rounded bg-[#3A3A40] lg:hidden" aria-hidden="true" />
         <h1 className="border-b border-line pb-3 pt-2 text-center text-lg font-bold">গাড়ি বাছুন</h1>
 
-        <div className="flex flex-col gap-0.5 px-3 pb-44">
+        <div className="flex flex-col gap-0.5 px-3 pb-44 lg:pb-4">
           <SectionTitle>প্রস্তাবিত</SectionTitle>
           <RideRow type={recommended} count={counts?.[recommended]} minutes={10} selected={selected === recommended} onSelect={setSelected} />
 
@@ -48,7 +48,7 @@ export default function ChooseRide() {
           <OtherRow type="hiace" title="বিয়ে ও ইভেন্ট" seats="১০" price="কথা বলে" line="আগে থেকে বুক করুন" desc="কয়েকটা গাড়ি একসাথে (শিগগির আসছে)" />
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[430px] border-t border-line bg-surf px-5 pb-5 pt-3">
+        <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[480px] border-t border-line bg-surf px-5 pb-5 pt-3 lg:sticky lg:max-w-none lg:rounded-b-[28px]">
           <div className="mb-2.5">
             <PrivateNote>দাম আনুমানিক। ড্রাইভারের আসল ভাড়া বুকিং পাঠালে দেখাবে।</PrivateNote>
           </div>

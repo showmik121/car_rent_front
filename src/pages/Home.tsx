@@ -20,14 +20,14 @@ export default function Home() {
 
   return (
     <>
-      <p className="px-5 pt-4 text-lg font-bold tracking-tight" aria-label="GariTrip">
+      <p className="px-5 pt-4 text-lg font-bold tracking-tight lg:hidden" aria-label="GariTrip">
         Gari<span className="text-lime">Trip</span>
       </p>
-      <header className="flex items-center gap-3 px-5 pb-1.5 pt-2">
+      <header className="flex items-center gap-3 px-5 pb-1.5 pt-2 lg:pb-5 lg:pt-4">
         <Avatar initial="র" size={48} accent />
         <div className="flex-1">
-          <h1 className="text-xl font-bold leading-tight">স্বাগতম, রহিম</h1>
-          <p className="text-[13px] text-mu">আজ কোথায় যাবেন?</p>
+          <h1 className="text-xl font-bold leading-tight lg:text-3xl">স্বাগতম, রহিম</h1>
+          <p className="text-[13px] text-mu lg:text-base">আজ কোথায় যাবেন?</p>
         </div>
         <button type="button" aria-label="নোটিফিকেশন" className="relative flex h-[46px] w-[46px] items-center justify-center rounded-2xl bg-surf">
           <Bell size={21} />
@@ -35,8 +35,9 @@ export default function Home() {
         </button>
       </header>
 
-      <main className="flex flex-col gap-3.5 px-5">
-        <section aria-label="গাড়ির ধরন" className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5">
+      <main className="px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-3.5 lg:gap-5">
+        <section aria-label="গাড়ির ধরন" className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5 md:mr-0 md:grid md:grid-cols-6 md:overflow-visible md:pr-0">
           {VEHICLE_ORDER.map((t) => {
             const v = VEHICLES[t]
             const on = t === type
@@ -46,7 +47,7 @@ export default function Home() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setType(t)}
-                className={`flex w-[86px] shrink-0 flex-col items-center gap-0.5 rounded-[18px] border-2 px-1 pb-2 pt-2.5 ${on ? 'border-lime bg-surf2' : 'border-transparent bg-surf'}`}
+                className={`flex w-[86px] shrink-0 flex-col md:w-auto items-center gap-0.5 rounded-[18px] border-2 px-1 pb-2 pt-2.5 ${on ? 'border-lime bg-surf2' : 'border-transparent bg-surf'}`}
               >
                 <CarImage type={t} width={68} />
                 <span className="text-sm font-bold leading-tight">{v.name}</span>
@@ -57,7 +58,7 @@ export default function Home() {
         </section>
 
         <section className="rounded-[26px] bg-surf p-2.5">
-          <div className="h-[140px] overflow-hidden rounded-[18px]">
+          <div className="h-[140px] overflow-hidden rounded-[18px] md:aspect-[330/140] md:h-auto lg:hidden">
             <MapSketch />
           </div>
           <div className="flex items-center gap-3 px-1.5 py-2">
@@ -97,6 +98,11 @@ export default function Home() {
           <Shortcut to="/share" title="সিট শেয়ার" sub="ভাড়া ভাগ করুন" icon={<Users size={22} />} />
           <Shortcut to="/return" title="ফিরতি ট্রিপ" sub="কম ভাড়ায় ফেরা" icon={<ArrowLeftRight size={22} />} />
         </section>
+        </div>
+
+        <aside className="sticky top-20 hidden aspect-[330/240] overflow-hidden rounded-[28px] bg-surf lg:block" aria-label="রুটের ম্যাপ">
+          <MapSketch tall />
+        </aside>
       </main>
     </>
   )

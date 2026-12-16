@@ -1,31 +1,70 @@
 import { ArrowLeftRight, Clock, Home, List, Users, Wallet } from 'lucide-react'
-import type { ComponentType } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import type { ComponentType, ReactNode } from 'react'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 
 type Item = { to: string; label: string; icon: ComponentType<{ size?: number }> }
 
 const PASSENGER: Item[] = [
   { to: '/', label: 'হোম', icon: Home },
-  { to: '/share', label: 'শেয়ার', icon: Users },
-  { to: '/return', label: 'ফিরতি', icon: ArrowLeftRight },
-  { to: '/trip', label: 'ট্রিপ', icon: Clock },
+  { to: '/share', label: 'সিট শেয়ার', icon: Users },
+  { to: '/return', label: 'ফিরতি ট্রিপ', icon: ArrowLeftRight },
+  { to: '/trip', label: 'আমার ট্রিপ', icon: Clock },
 ]
 
 const DRIVER: Item[] = [
-  { to: '/driver', label: 'হোম', icon: Home },
+  { to: '/driver', label: 'ড্যাশবোর্ড', icon: Home },
   { to: '/driver/bookings', label: 'বুকিং', icon: List },
-  { to: '/driver/return', label: 'ফিরতি', icon: ArrowLeftRight },
+  { to: '/driver/return', label: 'ফিরতি পোস্ট', icon: ArrowLeftRight },
   { to: '/driver/bill', label: 'বিল', icon: Wallet },
 ]
 
-/** মোবাইল মাপের ফ্রেম; ডেস্কটপে মাঝখানে থাকে */
-export function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="relative mx-auto min-h-dvh w-full max-w-[430px] bg-bg">{children}</div>
+/** মোবাইলে ৪৮০px পর্যন্ত, ট্যাবলেটে ৭৬৮px, ডেস্কটপে ১১৫২px চওড়া */
+export const CONTAINER = 'mx-auto w-full max-w-[480px] md:max-w-3xl lg:max-w-6xl lg:px-3'
+
+export function Logo({ className = '' }: { className?: string }) {
+  return (
+    <Link to="/" className={`text-lg font-bold tracking-tight ${className}`} aria-label="GariTrip হোম">
+      Gari<span className="text-lime">Trip</span>
+    </Link>
+  )
 }
 
+/** ডেস্কটপের ওপরের মেনু (lg থেকে দেখায়) */
+function TopNav({ items, driver }: { items: Item[]; driver?: boolean }) {
+  return (
+    <header className="sticky top-0 z-30 hidden border-b border-line bg-bg/90 backdrop-blur lg:block">
+      <div className={`${CONTAINER} flex h-16 items-center gap-10 !px-8`}>
+        <Logo className="text-xl" />
+        <nav aria-label="প্রধান মেনু">
+          <ul className="flex items-center gap-1">
+            {items.map(({ to, label, icon: Icon }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end
+                  className={({ isActive }) =>
+                    `flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${isActive ? 'bg-lime text-ink' : 'text-[#C9C8C2] hover:bg-surf hover:text-white'}`
+                  }
+                >
+                  <Icon size={18} />
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <Link to={driver ? '/' : '/driver'} className="ml-auto rounded-full border border-line px-4 py-2 text-sm font-semibold text-mu hover:text-white">
+          {driver ? 'যাত্রী হিসেবে দেখুন' : 'ড্রাইভার হিসেবে দেখুন'}
+        </Link>
+      </div>
+    </header>
+  )
+}
+
+/** মোবাইল ও ট্যাবলেটের নিচের ভাসমান মেনু (lg-তে লুকানো) */
 function BottomNav({ items }: { items: Item[] }) {
   return (
-    <nav aria-label="প্রধান মেনু" className="fixed inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))] z-20 mx-auto w-[calc(100%-56px)] max-w-[374px]">
+    <nav aria-label="প্রধান মেনু" className="fixed inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))] z-20 mx-auto w-[calc(100%-56px)] max-w-[374px] lg:hidden">
       <ul className="flex h-[66px] items-center justify-around rounded-full bg-surf2 px-2 shadow-[0_12px_28px_rgba(0,0,0,.5)]">
         {items.map(({ to, label, icon: Icon }) => (
           <li key={to}>
@@ -42,7 +81,7 @@ function BottomNav({ items }: { items: Item[] }) {
               {({ isActive }) => (
                 <>
                   <Icon size={20} />
-                  {isActive && <span>{label}</span>}
+                  {isActive && <span>{label.split(' ')[0]}</span>}
                 </>
               )}
             </NavLink>
@@ -53,32 +92,37 @@ function BottomNav({ items }: { items: Item[] }) {
   )
 }
 
+function Frame({ items, driver, bottomNav, children }: { items: Item[]; driver?: boolean; bottomNav: boolean; children: ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-bg">
+      <TopNav items={items} driver={driver} />
+      <div className={`${CONTAINER} ${bottomNav ? 'pb-28' : ''} lg:pb-12 lg:pt-4`}>{children}</div>
+      {bottomNav && <BottomNav items={items} />}
+    </div>
+  )
+}
+
 export function PassengerLayout() {
   return (
-    <Shell>
-      <div className="pb-28">
-        <Outlet />
-      </div>
-      <BottomNav items={PASSENGER} />
-    </Shell>
+    <Frame items={PASSENGER} bottomNav>
+      <Outlet />
+    </Frame>
   )
 }
 
 export function DriverLayout() {
   return (
-    <Shell>
-      <div className="pb-28">
-        <Outlet />
-      </div>
-      <BottomNav items={DRIVER} />
-    </Shell>
+    <Frame items={DRIVER} driver bottomNav>
+      <Outlet />
+    </Frame>
   )
 }
 
+/** নিচের মেনু ছাড়া পেজ (গাড়ি বাছুন, প্রোফাইল, বুকিং); ডেস্কটপে ওপরের মেনু থাকে */
 export function PlainLayout() {
   return (
-    <Shell>
+    <Frame items={PASSENGER} bottomNav={false}>
       <Outlet />
-    </Shell>
+    </Frame>
   )
 }

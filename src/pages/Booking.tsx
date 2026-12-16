@@ -32,13 +32,14 @@ export default function Booking() {
     <div className="flex min-h-dvh flex-col">
       <PageHeader title="বুকিং" sub={`${d.name} · ${d.model}`} />
       <form
-        className="flex flex-1 flex-col gap-3.5 px-5 pb-5"
+        className="flex flex-1 flex-col gap-3.5 px-5 pb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
         onSubmit={(e) => {
           e.preventDefault()
           if (!fareValid) return
           confirm.mutate({ driverId, date: 'আজ', time: 'বিকাল ৩:০০', pickup: 'কাপাসিয়া বাজার স্ট্যান্ড', passengers, agreedFare: fareNumber })
         }}
       >
+        <div className="contents lg:flex lg:flex-col lg:gap-3.5">
         <div className="flex gap-3 rounded-3xl bg-surf p-4">
           <div className="flex flex-col items-center pt-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-white" />
@@ -75,7 +76,9 @@ export default function Booking() {
             <Plus size={18} />
           </button>
         </div>
+        </div>
 
+        <div className="contents lg:flex lg:flex-col lg:gap-3.5">
         <section aria-label="ড্রাইভারের ভাড়া" className="rounded-3xl bg-surf2 px-[18px] py-4">
           <div className="flex items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -112,11 +115,12 @@ export default function Booking() {
         </div>
         {finalFare && !fareValid && <p className="-mt-2 text-[13px] text-[#FF9C8A]">সঠিক ভাড়া লিখুন (৫০০ থেকে ১০,০০০ টাকা)।</p>}
 
-        <div className="flex-1" />
+        <div className="flex-1 lg:hidden" />
         <PrimaryButton type="submit" disabled={!fareValid || confirm.isPending}>
           {confirm.isPending ? 'পাঠানো হচ্ছে…' : 'কনফার্ম করুন'}
         </PrimaryButton>
         <p className="-mt-1.5 text-center text-xs text-mu">দুই পক্ষ কনফার্ম করলে বুকিং ঠিক হয়</p>
+        </div>
       </form>
     </div>
   )

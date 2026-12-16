@@ -16,7 +16,7 @@ export default function SeatShare() {
     <>
       <PageHeader title="সিট শেয়ার" sub="কাপাসিয়া → ঢাকা" back={false} />
       <main className="flex flex-col gap-3.5 px-5">
-        <div className="flex h-[120px] items-end gap-1.5 overflow-hidden rounded-3xl bg-lime pl-[18px] pr-2.5 pt-3.5 text-ink">
+        <div className="flex h-[120px] items-end lg:h-[160px] lg:pl-8 gap-1.5 overflow-hidden rounded-3xl bg-lime pl-[18px] pr-2.5 pt-3.5 text-ink">
           <div className="flex-1 pb-4">
             <p className="text-[19px] font-bold leading-tight">ভাড়া ভাগ করুন,<br />খরচ কমান</p>
             <p className="mt-1 text-xs">হোস্টের সাথে কথা বলে ভাড়া ঠিক হয়</p>
@@ -32,6 +32,7 @@ export default function SeatShare() {
 
         {isLoading && <Loading />}
         {posts?.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো খালি সিট নেই।</p>}
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         {posts?.map((p) => (
           <article key={p.id} className="rounded-3xl bg-surf p-3.5">
             <div className="flex items-center gap-2.5">
@@ -53,6 +54,7 @@ export default function SeatShare() {
             </div>
           </article>
         ))}
+        </div>
       </main>
     </>
   )

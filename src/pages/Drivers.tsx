@@ -28,7 +28,7 @@ export default function Drivers() {
 
         {isLoading && <Loading />}
         {data?.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এই ধরনের কোনো ড্রাইভার এখন নেই। অন্য গাড়ি দেখুন।</p>}
-        {data?.map((d) => <DriverCard key={d.id} d={d} />)}
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">{data?.map((d) => <DriverCard key={d.id} d={d} />)}</div>
       </main>
     </>
   )

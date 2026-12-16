@@ -34,6 +34,7 @@ export default function ReturnTrips() {
 
         {isLoading && <Loading />}
         {live?.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো গাড়ি ফিরছে না।</p>}
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         {live?.map((p) => {
           const left = p.expiresAt - now
           const pct = Math.max(0, Math.min(100, (left / RETURN_POST_LIFETIME_MS) * 100))
@@ -65,6 +66,7 @@ export default function ReturnTrips() {
             </article>
           )
         })}
+        </div>
       </main>
     </>
   )

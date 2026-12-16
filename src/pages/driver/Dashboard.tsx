@@ -36,7 +36,8 @@ export default function DriverDashboard() {
         </button>
       </header>
 
-      <main className="flex flex-col gap-3.5 px-5">
+      <main className="grid gap-3.5 px-5 lg:grid-cols-2 lg:items-start lg:gap-x-6">
+        <div className="flex flex-col gap-3.5">
         <section className="rounded-3xl bg-surf2 px-[18px] py-4">
           <p className="text-[13px] text-[#BDBCB6]">এই সপ্তাহ</p>
           <dl className="mt-1.5 grid grid-cols-3 gap-2">
@@ -61,8 +62,10 @@ export default function DriverDashboard() {
           </span>
           {!returnPosted && <ArrowRight size={20} aria-hidden="true" />}
         </button>
+        </div>
 
-        <h2 className="mt-1 text-lg font-bold">নতুন বুকিং</h2>
+        <div className="flex flex-col gap-3.5">
+        <h2 className="mt-1 text-lg font-bold lg:mt-0">নতুন বুকিং</h2>
         {pending.length === 0 && <p className="text-mu">নতুন কোনো বুকিং নেই।</p>}
         {pending.map((b) => (
           <BookingRow key={b.id} b={b} action={b.status === 'new' ? <ActionButton dark>ভাড়া ঠিক করুন</ActionButton> : <ActionButton>দেখুন</ActionButton>} />
@@ -72,6 +75,7 @@ export default function DriverDashboard() {
         {today.map((b) => (
           <BookingRow key={b.id} b={b} action={<button type="button" className="h-[38px] rounded-xl bg-okbg px-3.5 text-[13px] font-bold text-ok">রওনা হয়েছি</button>} />
         ))}
+        </div>
       </main>
     </>
   )

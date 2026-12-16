@@ -24,7 +24,7 @@ export default function MyTrip() {
   return (
     <>
       <PageHeader title="আমার ট্রিপ" back={false} />
-      <main className="flex flex-col gap-3.5 px-5">
+      <main className="grid gap-3.5 px-5 md:grid-cols-2 md:items-start">
         <section className="rounded-3xl bg-surf p-4">
           <div className="flex items-center justify-between">
             <Pill><Check size={13} aria-hidden="true" /> কনফার্ম</Pill>
@@ -58,7 +58,7 @@ export default function MyTrip() {
           })}
         </ol>
 
-        <section className="rounded-3xl bg-surf2 p-4">
+        <section className="rounded-3xl bg-surf2 p-4 md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[40%_60%_55%_45%] bg-lime text-ink">
               <Users size={20} aria-hidden="true" />
