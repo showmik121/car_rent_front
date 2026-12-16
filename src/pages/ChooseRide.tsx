@@ -53,7 +53,7 @@ export default function ChooseRide() {
             <PrivateNote>দাম আনুমানিক। ড্রাইভারের আসল ভাড়া বুকিং পাঠালে দেখাবে।</PrivateNote>
           </div>
           <button type="button" onClick={() => nav(`/drivers?type=${selected}`)} className="h-14 w-full rounded-[18px] bg-lime text-lg font-bold text-ink">
-            {VEHICLES[selected].name} বাছুন
+            {VEHICLES[selected].fullName} বাছুন
           </button>
         </div>
       </div>
@@ -90,7 +90,7 @@ function RideRow({ type, count, minutes, selected, onSelect }: { type: VehicleTy
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="flex items-center gap-1.5 text-lg font-bold leading-tight">
-            {v.name}
+            {v.fullName}
             <Seats n={bn(v.seats)} />
           </span>
           <span className="whitespace-nowrap font-bold">৳২,২০০+</span>

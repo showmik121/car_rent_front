@@ -44,7 +44,7 @@ export default function ReturnTrips() {
                 <Avatar initial={p.driverInitial} />
                 <div className="flex-1">
                   <h2 className="font-bold leading-tight">{p.driverName}</h2>
-                  <p className="text-xs text-mu">{VEHICLES[p.vehicleType].name} · {bn(p.seatsFree)}টা সিট খালি · ★ {bn(p.rating.toFixed(1))}</p>
+                  <p className="text-xs text-mu">{VEHICLES[p.vehicleType].fullName} · {bn(p.seatsFree)}টা সিট খালি · ★ {bn(p.rating.toFixed(1))}</p>
                 </div>
                 <CarImage type={p.vehicleType} width={92} />
               </div>

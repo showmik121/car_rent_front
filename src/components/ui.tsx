@@ -19,7 +19,7 @@ export function Avatar({ initial, size = 44, accent = false }: { initial: string
 
 export function CarImage({ type, width, className = '' }: { type: VehicleType; width: number; className?: string }) {
   const v = VEHICLES[type]
-  return <img src={v.image} alt={`টয়োটা ${v.name}`} width={width} className={`block h-auto object-contain ${className}`} style={{ width }} loading="lazy" />
+  return <img src={v.image} alt={v.fullName} width={width} className={`block h-auto object-contain ${className}`} style={{ width }} loading="lazy" />
 }
 
 export function Rating({ value, trips }: { value: number; trips?: number }) {

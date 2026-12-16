@@ -50,6 +50,7 @@ export default function Home() {
                 className={`flex w-[86px] shrink-0 flex-col md:w-auto items-center gap-0.5 rounded-[18px] border-2 px-1 pb-2 pt-2.5 ${on ? 'border-lime bg-surf2' : 'border-transparent bg-surf'}`}
               >
                 <CarImage type={t} width={68} />
+                <span className="text-[11px] leading-tight text-mu">{v.brand}</span>
                 <span className="text-sm font-bold leading-tight">{v.name}</span>
                 <span className={`text-[11px] ${on ? 'text-lime' : 'text-mu'}`}>{bn(v.seats)} আসন</span>
               </button>

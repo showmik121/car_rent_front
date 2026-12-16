@@ -2,7 +2,11 @@ export type VehicleType = 'hiace' | 'noah' | 'premio' | 'allion' | 'axio' | 'fie
 
 export interface VehicleInfo {
   type: VehicleType
+  brand: string
+  /** মডেল, যেমন HiAce */
   name: string
+  /** ব্র্যান্ড ও মডেল, যেমন Toyota HiAce */
+  fullName: string
   seats: number
   image: string
   tagline: string
