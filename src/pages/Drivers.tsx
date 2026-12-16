@@ -4,9 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { listDrivers } from '../api'
 import { Avatar, CarImage, Chip, IconButton, Loading, PageHeader, Pill, PrivateNote, Rating } from '../components/ui'
 import { VEHICLES, VEHICLE_ORDER, isVehicleType } from '../data/vehicles'
+import { useRoute } from '../lib/route'
 import type { DriverPublic } from '../types'
 
 export default function Drivers() {
+  const route = useRoute()
   const [params, setParams] = useSearchParams()
   const raw = params.get('type')
   const type = isVehicleType(raw) ? raw : undefined
@@ -16,7 +18,7 @@ export default function Drivers() {
 
   return (
     <>
-      <PageHeader title="ড্রাইভার বাছুন" sub="কাপাসিয়া → ঢাকা · আজ" right={<IconButton label="ফিল্টার"><SlidersHorizontal size={20} /></IconButton>} />
+      <PageHeader title="ড্রাইভার বাছুন" sub={`${route.from} → ${route.to}`} right={<IconButton label="ফিল্টার"><SlidersHorizontal size={20} /></IconButton>} />
       <main className="flex flex-col gap-3.5 px-5">
         <div className="no-scrollbar -mr-5 flex gap-2 overflow-x-auto pr-5" role="group" aria-label="গাড়ির ধরন">
           <Chip active={!type} onClick={() => setType()}>সব</Chip>

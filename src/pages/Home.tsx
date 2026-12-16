@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Bell, CalendarDays, Users } from 'lucide-react'
 import { useState } from 'react'
+import { PLACE_SUGGESTIONS, setRoute, useRoute } from '../lib/route'
 import { Link, useNavigate } from 'react-router-dom'
 import { MapSketch } from '../components/MapSketch'
 import { Avatar, CarImage, Chip, PrimaryButton } from '../components/ui'
@@ -13,10 +14,8 @@ export default function Home() {
   const nav = useNavigate()
   const [type, setType] = useState<VehicleType>('hiace')
   const [day, setDay] = useState<Day>('today')
-  const [toDhaka, setToDhaka] = useState(true)
-
-  const from = toDhaka ? 'কাপাসিয়া বাজার স্ট্যান্ড' : 'ঢাকা'
-  const to = toDhaka ? 'ঢাকা' : 'কাপাসিয়া বাজার স্ট্যান্ড'
+  const { from, to } = useRoute()
+  const [editing, setEditing] = useState<'from' | 'to' | null>(null)
 
   return (
     <>
@@ -64,11 +63,8 @@ export default function Home() {
             <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
               <span className="h-2.5 w-2.5 rounded-full bg-white" />
             </div>
-            <div className="flex-1">
-              <p className="text-xs text-mu">পিকআপ</p>
-              <p className="font-bold leading-tight">{from}</p>
-            </div>
-            <button type="button" aria-label="পিকআপ ও গন্তব্য বদলান" onClick={() => setToDhaka((x) => !x)} className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-bg">
+            <PlaceButton label="পিকআপ" value={from} open={editing === 'from'} onClick={() => setEditing(editing === 'from' ? null : 'from')} />
+            <button type="button" aria-label="পিকআপ ও গন্তব্য অদলবদল" onClick={() => setRoute({ from: to, to: from })} className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-bg">
               <ArrowLeftRight size={17} />
             </button>
           </div>
@@ -77,11 +73,19 @@ export default function Home() {
             <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
               <span className="h-[11px] w-[11px] rounded-[2px] border-2 border-ink bg-lime" />
             </div>
-            <div className="flex-1">
-              <p className="text-xs text-mu">গন্তব্য</p>
-              <p className="font-bold leading-tight">{to}</p>
-            </div>
+            <PlaceButton label="গন্তব্য" value={to} open={editing === 'to'} onClick={() => setEditing(editing === 'to' ? null : 'to')} />
           </div>
+          {editing && (
+            <PlacePicker
+              key={editing}
+              label={editing === 'from' ? 'পিকআপ' : 'গন্তব্য'}
+              value={editing === 'from' ? from : to}
+              onPick={(v) => {
+                setRoute(editing === 'from' ? { from: v, to } : { from, to: v })
+                setEditing(null)
+              }}
+            />
+          )}
           <div className="flex gap-2 px-1 pb-3 pt-1.5">
             <Chip onCard active={day === 'today'} onClick={() => setDay('today')}>আজ</Chip>
             <Chip onCard active={day === 'tomorrow'} onClick={() => setDay('tomorrow')}>কাল</Chip>
@@ -104,6 +108,54 @@ export default function Home() {
         </aside>
       </main>
     </>
+  )
+}
+
+function PlaceButton({ label, value, open, onClick }: { label: string; value: string; open: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-expanded={open} aria-label={`${label} বদলান: ${value}`} className="flex-1 rounded-xl text-left">
+      <p className="text-xs text-mu">{label}</p>
+      <p className="font-bold leading-tight">
+        {value} <span className="text-xs font-normal text-lime">বদলান</span>
+      </p>
+    </button>
+  )
+}
+
+function PlacePicker({ label, value, onPick }: { label: string; value: string; onPick: (v: string) => void }) {
+  const [text, setText] = useState(value)
+  const q = text.trim()
+  const list = PLACE_SUGGESTIONS.filter((p) => p !== value && (!q || q === value || p.includes(q)))
+  return (
+    <div className="mx-1 mb-2 rounded-2xl bg-bg p-3">
+      <form
+        onSubmit={(e) => { e.preventDefault(); if (q) onPick(q) }}
+        className="flex gap-2"
+      >
+        <input
+          autoFocus
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onFocus={(e) => e.target.select()}
+          aria-label={`${label} লিখুন`}
+          placeholder={`${label} লিখুন`}
+          className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surf px-3 font-bold outline-none focus:border-lime"
+        />
+        <button type="submit" disabled={!q} className="h-11 rounded-xl bg-lime px-4 font-bold text-ink disabled:opacity-40">ঠিক আছে</button>
+      </form>
+      <p className="mt-2 text-xs text-mu">
+        {label === 'পিকআপ'
+          ? 'ডিফল্ট কাপাসিয়া। ড্রাইভারের সাথে আলোচনা করে যেকোনো জায়গা থেকে উঠতে পারবেন।'
+          : 'যেকোনো গন্তব্য লিখতে পারেন, ভাড়া ড্রাইভারের সাথে ঠিক হবে।'}
+      </p>
+      <div className="mt-2.5 flex flex-wrap gap-2">
+        {list.map((p) => (
+          <button key={p} type="button" onClick={() => onPick(p)} className="rounded-full bg-surf px-3 py-1.5 text-sm">
+            {p}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 

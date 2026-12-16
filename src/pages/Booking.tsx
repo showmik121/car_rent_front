@@ -6,8 +6,10 @@ import { confirmBooking, getDriver, requestBookingQuote } from '../api'
 import { Loading, PageHeader, PrimaryButton } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
 import { bn, taka } from '../lib/format'
+import { useRoute } from '../lib/route'
 
 export default function Booking() {
+  const route = useRoute()
   const { driverId = '' } = useParams()
   const nav = useNavigate()
   const { data: d } = useQuery({ queryKey: ['driver', driverId], queryFn: () => getDriver(driverId) })
@@ -49,14 +51,16 @@ export default function Booking() {
           <div className="flex flex-1 flex-col gap-3.5">
             <div>
               <p className="text-xs text-mu">পিকআপ</p>
-              <p className="font-bold leading-tight">{d.stand}</p>
+              <p className="font-bold leading-tight">{route.from}</p>
             </div>
             <div>
               <p className="text-xs text-mu">গন্তব্য</p>
-              <p className="font-bold leading-tight">ঢাকা</p>
+              <p className="font-bold leading-tight">{route.to}</p>
             </div>
           </div>
         </div>
+
+        <p className="-mt-1 px-1 text-xs text-mu">পিকআপের জায়গা ড্রাইভারের সাথে আলোচনা করে চূড়ান্ত হবে।</p>
 
         <div className="grid grid-cols-2 gap-2">
           <Tile icon={<CalendarDays size={20} />} label="তারিখ" value="আজ, ১৬ ডিসেম্বর" />
