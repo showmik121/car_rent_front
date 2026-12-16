@@ -23,8 +23,8 @@ export const CONTAINER = 'mx-auto w-full max-w-[480px] md:max-w-3xl lg:max-w-6xl
 
 export function Logo({ className = '' }: { className?: string }) {
   return (
-    <Link to="/" className={`text-lg font-bold tracking-tight ${className}`} aria-label="GariTrip হোম">
-      Gari<span className="text-lime">Trip</span>
+    <Link to="/" className={`block ${className}`} aria-label="GariTrip হোম">
+      <img src="/logo.svg" alt="GariTrip" className="h-9 w-auto" />
     </Link>
   )
 }

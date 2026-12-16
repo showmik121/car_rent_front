@@ -20,9 +20,7 @@ export default function Home() {
 
   return (
     <>
-      <p className="px-5 pt-4 text-lg font-bold tracking-tight lg:hidden" aria-label="GariTrip">
-        Gari<span className="text-lime">Trip</span>
-      </p>
+      <img src="/logo.svg" alt="GariTrip" className="ml-4 mt-3 h-9 w-auto lg:hidden" />
       <header className="flex items-center gap-3 px-5 pb-1.5 pt-2 lg:pb-5 lg:pt-4">
         <Avatar initial="র" size={48} accent />
         <div className="flex-1">
