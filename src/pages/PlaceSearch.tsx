@@ -1,8 +1,10 @@
-import { Clock, MapPin, X } from 'lucide-react'
+import { CalendarClock, Clock, MapPin, X, Zap } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../components/ui'
+import { TimeSheet } from '../components/TimeSheet'
 import { PLACES, addRecent, getRecent, setRoute, useRoute } from '../lib/route'
+import { formatWhen, setWhen, useWhen } from '../lib/schedule'
 
 type Field = 'from' | 'to'
 type Row = { name: string; area: string; kind: 'recent' | 'place' | 'custom' }
@@ -24,6 +26,9 @@ export default function PlaceSearch() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const route = useRoute()
+  const when = useWhen()
+  const [step, setStep] = useState<'place' | 'time'>('place')
+  const [timeOpen, setTimeOpen] = useState(false)
   const [active, setActive] = useState<Field>(params.get('f') === 'from' ? 'from' : 'to')
   const [text, setText] = useState<Record<Field, string>>({ from: route.from, to: route.to })
   const [hi, setHi] = useState(0)
@@ -36,7 +41,7 @@ export default function PlaceSearch() {
 
   const goBack = () => (window.history.state?.idx > 0 ? nav(-1) : nav('/', { replace: true }))
 
-  useEffect(() => { refs[active].current?.focus() }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (step === 'place') refs[active].current?.focus() }, [active, step]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setHi(0) }, [q, active])
 
   const rows = useMemo<Row[]>(() => {
@@ -55,7 +60,13 @@ export default function PlaceSearch() {
   const pick = (name: string) => {
     addRecent(name)
     setRoute({ ...route, [active]: name })
-    goBack()
+    setText((t) => ({ ...t, [active]: name }))
+    if (active === 'from') {
+      setActive('to') // হোমে না ফিরে সরাসরি গন্তব্য বাছাই
+    } else {
+      refs.to.current?.blur()
+      setStep('time') // গন্তব্য বাছা হলে সময় বাছাই
+    }
   }
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -73,7 +84,7 @@ export default function PlaceSearch() {
         aria-expanded="true"
         aria-controls="place-results"
         value={text[f]}
-        onFocus={(e) => { setActive(f); e.currentTarget.select() }}
+        onFocus={(e) => { setActive(f); setStep('place'); e.currentTarget.select() }}
         onChange={(e) => setText((t) => ({ ...t, [f]: e.target.value }))}
         onKeyDown={onKey}
         placeholder={`${label} খুঁজুন`}
@@ -104,10 +115,35 @@ export default function PlaceSearch() {
             {input('to', 'গন্তব্য')}
           </div>
         </div>
-        <p className="mt-2.5 px-1 text-sm text-mu">
-          {active === 'from' ? 'ড্রাইভারের সাথে কথা বলে যেকোনো জায়গা থেকে উঠতে পারবেন' : 'যেকোনো গন্তব্য লিখতে পারেন'}
-        </p>
+        {step === 'place' && (
+          <p className="mt-2.5 px-1 text-sm text-mu">
+            {active === 'from' ? 'ড্রাইভারের সাথে কথা বলে যেকোনো জায়গা থেকে উঠতে পারবেন' : 'যেকোনো গন্তব্য লিখতে পারেন'}
+          </p>
+        )}
       </div>
+
+      {step === 'time' ? (
+        <div className="fade-in flex-1 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+          <h2 className="mb-2 mt-3 text-2xl font-bold">কখন উঠবেন?</h2>
+          {[
+            { key: 'now', icon: <Zap size={20} />, title: 'এখনই', sub: 'এখনই যেতে চাই', on: when == null, go: () => { setWhen(null); goBack() } },
+            { key: 'later', icon: <CalendarClock size={20} />, title: 'সময় ঠিক করুন', sub: when == null ? 'আজ বা পরের কোনো দিন' : formatWhen(when), on: when != null, go: () => setTimeOpen(true) },
+          ].map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              onClick={o.go}
+              className={`mb-2 flex min-h-16 w-full items-center gap-3.5 rounded-2xl border-[1.5px] px-3 py-2 text-left ${o.on ? 'border-lime bg-surf' : 'border-transparent bg-surf/60'}`}
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surf2">{o.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-bold leading-tight">{o.title}</span>
+                <span className="block text-sm text-mu">{o.sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : (
 
       <ul id="place-results" role="listbox" aria-label={active === 'from' ? 'পিকআপের সাজেশন' : 'গন্তব্যের সাজেশন'} className="flex-1 px-3 pb-[max(24px,env(safe-area-inset-bottom))]">
         {rows.map((r, i) => (
@@ -131,6 +167,9 @@ export default function PlaceSearch() {
           </li>
         ))}
       </ul>
+      )}
+
+      {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false); goBack() }} onClose={() => setTimeOpen(false)} />}
     </div>
   )
 }
