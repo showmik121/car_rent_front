@@ -45,7 +45,7 @@ function DriverCard({ d }: { d: DriverPublic }) {
           <h2 className="font-bold leading-tight">{d.name}</h2>
           <Rating value={d.rating} trips={d.trips} />
         </div>
-        {d.availability.kind === 'now' ? <Pill>এখন আছে</Pill> : <Pill tone="plain">{d.availability.time}</Pill>}
+        {d.availability.kind === 'now' ? <Pill>Available now</Pill> : <Pill tone="plain">{d.availability.time}</Pill>}
       </div>
       <div className="flex justify-center pb-1 pt-2">
         <CarImage type={d.vehicleType} width={250} />
@@ -53,10 +53,10 @@ function DriverCard({ d }: { d: DriverPublic }) {
       <div className="flex items-center gap-2.5 rounded-2xl bg-bg py-2.5 pl-3.5 pr-2.5">
         <div className="flex-1">
           <p className="font-bold leading-tight">{d.model}</p>
-          <p className="text-xs text-mu">{[...d.features, `${d.condition} অবস্থা`].join(' · ')}</p>
+          <p className="text-xs text-mu">{[...d.features, `${d.condition} condition`].join(' · ')}</p>
         </div>
         <Link to={`/drivers/${d.id}`} className="flex h-[42px] items-center rounded-[13px] bg-lime px-[18px] text-sm font-bold text-ink">
-          বুক করুন
+          Book
         </Link>
       </div>
     </article>

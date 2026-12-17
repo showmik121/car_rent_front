@@ -2,13 +2,13 @@
 import type { DriverBooking, DriverPublic, DriverStats, ReturnPost, SeatSharePost, Trip } from '../types'
 
 export const DRIVERS: DriverPublic[] = [
-  { id: 'd1', name: 'করিম ভাই', initial: 'ক', rating: 4.9, trips: 120, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2019, features: ['এসি', '১০ আসন'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
-  { id: 'd2', name: 'রহিম মিয়া', initial: 'র', rating: 4.8, trips: 95, vehicleType: 'premio', model: 'Toyota Premio', year: 2018, features: ['এসি', '৪ আসন'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
-  { id: 'd3', name: 'জাহিদ ভাই', initial: 'জ', rating: 4.6, trips: 68, vehicleType: 'noah', model: 'Toyota Noah', year: 2017, features: ['এসি', '৭ আসন'], condition: 'মোটামুটি', stand: 'বাসস্ট্যান্ড', availability: { kind: 'at', time: '১০টায়' }, verified: true },
-  { id: 'd4', name: 'সোহেল ভাই', initial: 'স', rating: 4.5, trips: 42, vehicleType: 'allion', model: 'Toyota Allion', year: 2020, features: ['এসি', '৪ আসন'], condition: 'নতুন', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'now' }, verified: true },
-  { id: 'd5', name: 'মামুন ভাই', initial: 'মা', rating: 4.7, trips: 81, vehicleType: 'axio', model: 'Toyota Axio', year: 2019, features: ['এসি', '৪ আসন'], condition: 'ভালো', stand: 'বাসস্ট্যান্ড', availability: { kind: 'now' }, verified: true },
-  { id: 'd6', name: 'বাবুল ভাই', initial: 'বা', rating: 4.4, trips: 37, vehicleType: 'fielder', model: 'Toyota Fielder', year: 2016, features: ['এসি', '৪ আসন', 'বড় লাগেজ'], condition: 'ভালো', stand: 'কাপাসিয়া বাজার স্ট্যান্ড', availability: { kind: 'at', time: '১২টায়' }, verified: true },
-  { id: 'd7', name: 'আলমগীর ভাই', initial: 'আ', rating: 4.8, trips: 150, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2021, features: ['এসি', '১২ আসন'], condition: 'নতুন', stand: 'বাসস্ট্যান্ড', availability: { kind: 'now' }, verified: true },
+  { id: 'd1', name: 'করিম ভাই', initial: 'ক', rating: 4.9, trips: 120, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2019, features: ['AC', '10 seats'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
+  { id: 'd2', name: 'রহিম মিয়া', initial: 'র', rating: 4.8, trips: 95, vehicleType: 'premio', model: 'Toyota Premio', year: 2018, features: ['AC', '4 seats'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
+  { id: 'd3', name: 'জাহিদ ভাই', initial: 'জ', rating: 4.6, trips: 68, vehicleType: 'noah', model: 'Toyota Noah', year: 2017, features: ['AC', '7 seats'], condition: 'Fair', stand: 'Bus Stand', availability: { kind: 'at', time: 'At 10 AM' }, verified: true },
+  { id: 'd4', name: 'সোহেল ভাই', initial: 'স', rating: 4.5, trips: 42, vehicleType: 'allion', model: 'Toyota Allion', year: 2020, features: ['AC', '4 seats'], condition: 'New', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
+  { id: 'd5', name: 'মামুন ভাই', initial: 'মা', rating: 4.7, trips: 81, vehicleType: 'axio', model: 'Toyota Axio', year: 2019, features: ['AC', '4 seats'], condition: 'Good', stand: 'Bus Stand', availability: { kind: 'now' }, verified: true },
+  { id: 'd6', name: 'বাবুল ভাই', initial: 'বা', rating: 4.4, trips: 37, vehicleType: 'fielder', model: 'Toyota Fielder', year: 2016, features: ['AC', '4 seats', 'Big luggage'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'at', time: 'At 12 PM' }, verified: true },
+  { id: 'd7', name: 'আলমগীর ভাই', initial: 'আ', rating: 4.8, trips: 150, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2021, features: ['AC', '12 seats'], condition: 'New', stand: 'Bus Stand', availability: { kind: 'now' }, verified: true },
 ]
 
 /** সার্ভারে থাকবে, পাবলিক API ফেরত দেবে না। শুধু বুকিং কোটে আসে। */

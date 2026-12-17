@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getDriver } from '../api'
 import { Avatar, CarImage, Loading, Pill, PrimaryButton, PrivateNote, Rating } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
-import { bn } from '../lib/format'
 
 export default function DriverProfile() {
   const { id = '' } = useParams()
@@ -40,21 +39,21 @@ export default function DriverProfile() {
           <div className="flex-1">
             <h1 className="text-[22px] font-bold leading-tight">{d.name}</h1>
             <Rating value={d.rating} trips={d.trips} />
-            <p className="text-[13px] text-mu">{d.model} {bn(d.year)}</p>
+            <p className="text-[13px] text-mu">{d.model} {d.year}</p>
           </div>
         </div>
         <div className="flex gap-1.5">
           {d.verified && (
             <Pill>
-              <ShieldCheck size={14} aria-hidden="true" /> অ্যাডমিন যাচাইকৃত
+              <ShieldCheck size={14} aria-hidden="true" /> Admin verified
             </Pill>
           )}
-          <Pill tone="plain">{d.availability.kind === 'now' ? 'এখন আছে' : d.availability.time}</Pill>
+          <Pill tone="plain">{d.availability.kind === 'now' ? 'Available now' : d.availability.time}</Pill>
         </div>
         <dl className="grid grid-cols-3 gap-2">
-          <Spec value={bn(v.seats)} label="আসন" />
-          <Spec value={d.features.includes('এসি') ? 'এসি' : 'নন-এসি'} label="সুবিধা" />
-          <Spec value={d.condition} label="অবস্থা" />
+          <Spec value={String(v.seats)} label="Seats" />
+          <Spec value={d.features.includes('AC') ? 'AC' : 'Non-AC'} label="Comfort" />
+          <Spec value={d.condition} label="Condition" />
         </dl>
         <p className="flex items-center gap-2.5">
           <MapPin size={20} aria-hidden="true" />
@@ -62,15 +61,15 @@ export default function DriverProfile() {
         </p>
         <div className="flex gap-2.5">
           <a href="tel:" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[15px] border-[1.5px] border-line font-bold">
-            <Phone size={18} aria-hidden="true" /> কল
+            <Phone size={18} aria-hidden="true" /> Call
           </a>
           <a href="https://wa.me/" target="_blank" rel="noreferrer" className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[15px] border-[1.5px] border-line font-bold">
             <MessageSquare size={18} aria-hidden="true" /> WhatsApp
           </a>
         </div>
-        <PrivateNote>ভাড়া বুকিং পাঠালে দেখাবে, কথা বলে ঠিক করা যায়</PrivateNote>
+        <PrivateNote>Fare is shown when you send a booking. Negotiable with the driver.</PrivateNote>
         <div className="flex-1" />
-        <PrimaryButton to={`/book/${d.id}`}>বুকিং পাঠান</PrimaryButton>
+        <PrimaryButton to={`/book/${d.id}`}>Send booking</PrimaryButton>
       </div>
     </div>
   )
