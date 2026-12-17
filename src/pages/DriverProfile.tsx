@@ -33,7 +33,7 @@ export default function DriverProfile() {
         </div>
       </div>
 
-      <div className="relative -mt-[26px] flex flex-1 flex-col gap-3.5 rounded-t-[30px] bg-surf px-5 pb-5 pt-[22px] lg:mt-0 lg:min-h-[520px] lg:rounded-[28px] lg:p-7">
+      <div className="relative -mt-[26px] flex flex-1 flex-col gap-3.5 rounded-t-[30px] bg-surf px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-[22px] lg:mt-0 lg:min-h-[520px] lg:rounded-[28px] lg:p-7">
         <div className="flex items-center gap-3">
           <Avatar initial={d.initial} size={54} accent />
           <div className="flex-1">

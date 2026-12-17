@@ -43,7 +43,7 @@ export function Chip({ children, active, onClick, onCard }: { children: ReactNod
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${active ? 'bg-white text-ink' : onCard ? 'bg-bg text-white' : 'bg-surf text-white'}`}
+      className={`flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold ${active ? 'bg-white text-ink' : onCard ? 'bg-bg text-white' : 'bg-surf text-white'}`}
     >
       {children}
     </button>
@@ -101,5 +101,11 @@ export function PrivateNote({ children }: { children: ReactNode }) {
 }
 
 export function Loading() {
-  return <div className="px-5 py-10 text-center text-sm text-mu">লোড হচ্ছে…</div>
+  return (
+    <div role="status" aria-busy="true" aria-label="লোড হচ্ছে" className="flex flex-col gap-3.5 px-5 py-4">
+      <div className="skeleton h-12 w-2/3 rounded-2xl" />
+      <div className="skeleton h-40 rounded-3xl" />
+      <div className="skeleton h-40 rounded-3xl" />
+    </div>
+  )
 }

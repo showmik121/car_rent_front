@@ -19,6 +19,8 @@ body {
   background: var(--color-bg);
   color: #fff;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -28,6 +30,90 @@ body {
 
 button {
   cursor: pointer;
+}
+
+/* হাতের অনুভূতি: ডাবল-ট্যাপ জুম বন্ধ, চাপ দিলে একটু ছোট হয়, লেখা সিলেক্ট হয় না */
+a,
+button,
+input,
+select,
+[role="option"] {
+  touch-action: manipulation;
+}
+a,
+button,
+nav,
+[role="option"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+a[href],
+button:not(:disabled) {
+  transition: transform 0.12s ease, filter 0.12s ease, background-color 0.15s ease;
+}
+a[href]:active,
+button:not(:disabled):active {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+}
+/* iOS ইনপুটে ফোকাস করলে জুম না হওয়ার জন্য ১৬px */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
+}
+
+/* পেজ বদলানো ও নিচ থেকে উঠে আসা শিটের অ্যানিমেশন */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.page-in { animation: page-in 0.22s ease-out both; }
+.fade-in { animation: fade-in 0.2s ease-out both; }
+.sheet-up { animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (min-width: 768px) {
+  .sheet-up { animation: pop-in 0.2s ease-out both; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #1c1c1f 25%, #2a2a2e 50%, #1c1c1f 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  a[href]:active,
+  button:not(:disabled):active {
+    transform: none;
+  }
 }
 
 :focus-visible {

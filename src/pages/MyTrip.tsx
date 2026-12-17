@@ -70,7 +70,7 @@ export default function MyTrip() {
           </div>
           <div className="mt-3 flex gap-2" role="group" aria-label="কয়টা সিট">
             {([1, 2] as const).map((n) => (
-              <button key={n} type="button" aria-pressed={seats === n} onClick={() => setSeats(n)} className={`h-[38px] rounded-full px-4 text-sm font-bold ${seats === n ? 'bg-lime text-ink' : 'bg-white/10'}`}>
+              <button key={n} type="button" aria-pressed={seats === n} onClick={() => setSeats(n)} className={`h-11 rounded-full px-4 text-sm font-bold ${seats === n ? 'bg-lime text-ink' : 'bg-white/10'}`}>
                 {n === 1 ? '১টা সিট' : '২টা সিট'}
               </button>
             ))}

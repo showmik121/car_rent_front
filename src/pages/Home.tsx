@@ -66,7 +66,7 @@ export default function Home() {
               <span className="h-2.5 w-2.5 rounded-full bg-white" />
             </div>
             <PlaceButton label="পিকআপ" value={from} open={editing === 'from'} onClick={() => setEditing(editing === 'from' ? null : 'from')} />
-            <button type="button" aria-label="পিকআপ ও গন্তব্য অদলবদল" onClick={() => setRoute({ from: to, to: from })} className="flex h-[38px] w-[38px] items-center justify-center rounded-full bg-bg">
+            <button type="button" aria-label="পিকআপ ও গন্তব্য অদলবদল" onClick={() => setRoute({ from: to, to: from })} className="flex h-11 w-11 items-center justify-center rounded-full bg-bg">
               <ArrowLeftRight size={17} />
             </button>
           </div>
@@ -116,7 +116,7 @@ export default function Home() {
 
 function PlaceButton({ label, value, open, onClick }: { label: string; value: string; open: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-expanded={open} aria-label={`${label} বদলান: ${value}`} className="flex-1 rounded-xl text-left">
+    <button type="button" onClick={onClick} aria-expanded={open} aria-label={`${label} বদলান: ${value}`} className="min-h-11 flex-1 rounded-xl text-left">
       <p className="text-xs text-mu">{label}</p>
       <p className="font-bold leading-tight">
         {value} <span className="text-xs font-normal text-lime">বদলান</span>

@@ -7,6 +7,7 @@ import { TimeSheet } from '../components/TimeSheet'
 import { Loading, PageHeader, PrimaryButton } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
 import { bn, taka } from '../lib/format'
+import { success } from '../lib/haptics'
 import { useRoute } from '../lib/route'
 import { dayLabel, formatWhen, setWhen, timeLabel, useWhen } from '../lib/schedule'
 
@@ -26,7 +27,10 @@ export default function Booking() {
 
   const confirm = useMutation({
     mutationFn: confirmBooking,
-    onSuccess: () => nav('/trip'),
+    onSuccess: () => {
+      success()
+      nav('/trip')
+    },
   })
 
   // ড্রাইভারের ভাড়া এলে চূড়ান্ত ভাড়ার ঘরে বসে যায়, দরকারে বদলানো যায়
@@ -43,7 +47,7 @@ export default function Booking() {
     <div className="flex min-h-dvh flex-col">
       <PageHeader title="বুকিং" sub={`${d.name} · ${d.model}`} />
       <form
-        className="flex flex-1 flex-col gap-3.5 px-5 pb-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
+        className="flex flex-1 flex-col gap-3.5 px-5 pb-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6"
         onSubmit={(e) => {
           e.preventDefault()
           if (!fareValid) return
@@ -84,10 +88,10 @@ export default function Booking() {
             <p className="text-xs text-mu">যাত্রী</p>
             <p className="font-bold" aria-live="polite">{bn(passengers)} জন</p>
           </div>
-          <button type="button" aria-label="যাত্রী কমান" disabled={passengers <= 1} onClick={() => setPassengers((p) => p - 1)} className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg disabled:opacity-40">
+          <button type="button" aria-label="যাত্রী কমান" disabled={passengers <= 1} onClick={() => setPassengers((p) => p - 1)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-bg disabled:opacity-40">
             <Minus size={18} />
           </button>
-          <button type="button" aria-label="যাত্রী বাড়ান" disabled={passengers >= maxSeats} onClick={() => setPassengers((p) => p + 1)} className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-white text-ink disabled:opacity-40">
+          <button type="button" aria-label="যাত্রী বাড়ান" disabled={passengers >= maxSeats} onClick={() => setPassengers((p) => p + 1)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-ink disabled:opacity-40">
             <Plus size={18} />
           </button>
         </div>
@@ -126,9 +130,11 @@ export default function Booking() {
         {finalFare && !fareValid && <p role="alert" className="-mt-2 text-[13px] text-[#FF9C8A]">৫০০ থেকে ১০,০০০ টাকার মধ্যে লিখুন</p>}
 
         <div className="flex-1 lg:hidden" />
-        <PrimaryButton type="submit" disabled={!fareValid || confirm.isPending}>
-          {confirm.isPending ? 'পাঠানো হচ্ছে…' : 'কনফার্ম করুন'}
-        </PrimaryButton>
+        <div className="sticky bottom-0 -mx-5 bg-gradient-to-t from-bg via-bg to-transparent px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4 lg:static lg:mx-0 lg:bg-none lg:p-0">
+          <PrimaryButton type="submit" disabled={!fareValid || confirm.isPending}>
+            {confirm.isPending ? 'পাঠানো হচ্ছে…' : 'কনফার্ম করুন'}
+          </PrimaryButton>
+        </div>
         </div>
       </form>
       {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false) }} onClose={() => setTimeOpen(false)} />}

@@ -1,6 +1,6 @@
 import { ArrowLeftRight, Clock, Home, List, Users, Wallet } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 
 type Item = { to: string; label: string; icon: ComponentType<{ size?: number }> }
 
@@ -93,10 +93,12 @@ function BottomNav({ items }: { items: Item[] }) {
 }
 
 function Frame({ items, driver, bottomNav, children }: { items: Item[]; driver?: boolean; bottomNav: boolean; children: ReactNode }) {
+  const { pathname } = useLocation()
   return (
     <div className="min-h-dvh bg-bg">
       <TopNav items={items} driver={driver} />
-      <div className={`${CONTAINER} ${bottomNav ? 'pb-28' : ''} lg:pb-12 lg:pt-4`}>{children}</div>
+      <div key={pathname} className={`page-in ${CONTAINER} ${bottomNav ? 'pb-[calc(7rem+env(safe-area-inset-bottom))]' : ''} lg:pb-12 lg:pt-4`}>{children}</div>
+      <ScrollRestoration />
       {bottomNav && <BottomNav items={items} />}
     </div>
   )

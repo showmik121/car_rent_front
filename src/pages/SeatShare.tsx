@@ -48,7 +48,7 @@ export default function SeatShare() {
                 <p className="text-xs text-mu">শুরুর ভাড়া / সিট</p>
                 <p className="text-[21px] font-bold leading-tight">{taka(p.askingPrice)}</p>
               </div>
-              <button type="button" className="flex h-[42px] items-center gap-1.5 rounded-[13px] bg-white px-4 text-sm font-bold text-ink">
+              <button type="button" className="flex h-11 items-center gap-1.5 rounded-[13px] bg-white px-4 text-sm font-bold text-ink">
                 <MessageSquare size={16} aria-hidden="true" /> দরদাম করুন
               </button>
             </div>

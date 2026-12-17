@@ -55,7 +55,7 @@ function DriverCard({ d }: { d: DriverPublic }) {
           <p className="font-bold leading-tight">{d.model}</p>
           <p className="text-xs text-mu">{[...d.features, `${d.condition} condition`].join(' · ')}</p>
         </div>
-        <Link to={`/drivers/${d.id}`} className="flex h-[42px] items-center rounded-[13px] bg-lime px-[18px] text-sm font-bold text-ink">
+        <Link to={`/drivers/${d.id}`} className="flex h-11 items-center rounded-[13px] bg-lime px-[18px] text-sm font-bold text-ink">
           Book
         </Link>
       </div>

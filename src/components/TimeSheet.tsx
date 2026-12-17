@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { bn } from '../lib/format'
+import { tick } from '../lib/haptics'
 import { dayLabel, defaultSlot, formatWhen } from '../lib/schedule'
 
 const H = 44 // প্রতিটি সারির উচ্চতা (px)
@@ -15,6 +16,7 @@ function Wheel({ label, items, index, onChange, className = '' }: { label: strin
 
   const settle = (i: number) => {
     const c = Math.max(0, Math.min(items.length - 1, i))
+    if (c !== live) tick()
     setLive(c)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => onChange(c), 90)
@@ -80,13 +82,13 @@ export function TimeSheet({ value, onDone, onClose }: { value: number | null; on
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={onClose}>
+    <div className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="সময় বাছুন"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[480px] rounded-t-[28px] bg-surf px-5 pb-5 pt-3 md:rounded-[28px]"
+        className="sheet-up w-full max-w-[480px] rounded-t-[28px] bg-surf px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 md:rounded-[28px]"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
         <h2 className="text-2xl font-bold">সময় বাছুন</h2>

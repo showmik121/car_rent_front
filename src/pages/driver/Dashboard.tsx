@@ -73,7 +73,7 @@ export default function DriverDashboard() {
 
         <h2 className="mt-1 text-lg font-bold">আজকের ট্রিপ</h2>
         {today.map((b) => (
-          <BookingRow key={b.id} b={b} action={<button type="button" className="h-[38px] rounded-xl bg-okbg px-3.5 text-[13px] font-bold text-ok">রওনা হয়েছি</button>} />
+          <BookingRow key={b.id} b={b} action={<button type="button" className="h-11 rounded-xl bg-okbg px-3.5 text-[13px] font-bold text-ok">রওনা হয়েছি</button>} />
         ))}
         </div>
       </main>
