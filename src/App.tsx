@@ -7,6 +7,7 @@ import Drivers from './pages/Drivers'
 import DriverDashboard from './pages/driver/Dashboard'
 import Home from './pages/Home'
 import MyTrip from './pages/MyTrip'
+import PlaceSearch from './pages/PlaceSearch'
 import Placeholder from './pages/Placeholder'
 import ReturnTrips from './pages/ReturnTrips'
 import SeatShare from './pages/SeatShare'
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
     element: <PlainLayout />,
     children: [
       { path: '/choose', element: <ChooseRide /> },
+      { path: '/places', element: <PlaceSearch /> },
       { path: '/drivers/:id', element: <DriverProfile /> },
       { path: '/book/:driverId', element: <Booking /> },
     ],

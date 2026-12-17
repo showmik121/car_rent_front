@@ -1,6 +1,5 @@
 import { ArrowLeftRight, Bell, CalendarDays, Users } from 'lucide-react'
 import { useState } from 'react'
-import { PlacePicker } from '../components/PlacePicker'
 import { TimeSheet } from '../components/TimeSheet'
 import { setRoute, useRoute } from '../lib/route'
 import { formatWhen, setWhen, useWhen } from '../lib/schedule'
@@ -17,7 +16,6 @@ export default function Home() {
   const when = useWhen()
   const [timeOpen, setTimeOpen] = useState(false)
   const { from, to } = useRoute()
-  const [editing, setEditing] = useState<'from' | 'to' | null>(null)
 
   return (
     <>
@@ -65,7 +63,7 @@ export default function Home() {
             <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
               <span className="h-2.5 w-2.5 rounded-full bg-white" />
             </div>
-            <PlaceButton label="পিকআপ" value={from} open={editing === 'from'} onClick={() => setEditing(editing === 'from' ? null : 'from')} />
+            <PlaceButton label="পিকআপ" value={from} onClick={() => nav('/places?f=from')} />
             <button type="button" aria-label="পিকআপ ও গন্তব্য অদলবদল" onClick={() => setRoute({ from: to, to: from })} className="flex h-11 w-11 items-center justify-center rounded-full bg-bg">
               <ArrowLeftRight size={17} />
             </button>
@@ -75,20 +73,8 @@ export default function Home() {
             <div className="flex h-[38px] w-[38px] items-center justify-center rounded-xl bg-bg">
               <span className="h-[11px] w-[11px] rounded-[2px] border-2 border-ink bg-lime" />
             </div>
-            <PlaceButton label="গন্তব্য" value={to} open={editing === 'to'} onClick={() => setEditing(editing === 'to' ? null : 'to')} />
+            <PlaceButton label="গন্তব্য" value={to} onClick={() => nav('/places?f=to')} />
           </div>
-          {editing && (
-            <PlacePicker
-              key={editing}
-              label={editing === 'from' ? 'পিকআপ' : 'গন্তব্য'}
-              current={editing === 'from' ? from : to}
-              onClose={() => setEditing(null)}
-              onPick={(v) => {
-                setRoute(editing === 'from' ? { from: v, to } : { from, to: v })
-                setEditing(null)
-              }}
-            />
-          )}
           <div className="flex gap-2 px-1 pb-3 pt-1.5">
             <Chip onCard active={when == null} onClick={() => setWhen(null)}>এখনই</Chip>
             <Chip onCard active={when != null} onClick={() => setTimeOpen(true)}>
@@ -114,9 +100,9 @@ export default function Home() {
   )
 }
 
-function PlaceButton({ label, value, open, onClick }: { label: string; value: string; open: boolean; onClick: () => void }) {
+function PlaceButton({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-expanded={open} aria-label={`${label} বদলান: ${value}`} className="min-h-11 flex-1 rounded-xl text-left">
+    <button type="button" onClick={onClick} aria-label={`${label} বদলান: ${value}`} className="min-h-11 flex-1 rounded-xl text-left">
       <p className="text-xs text-mu">{label}</p>
       <p className="font-bold leading-tight">
         {value} <span className="text-xs font-normal text-lime">বদলান</span>
