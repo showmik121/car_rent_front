@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Banknote, CalendarDays, ChevronDown, ChevronLeft, Fuel, Sparkles, User, UserRound } from 'lucide-react'
+import { ArrowDownUp, ArrowUp, Banknote, CalendarDays, ChevronDown, ChevronLeft, Fuel, Sparkles, User, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { vehicleSummary } from '../api'
@@ -8,15 +8,19 @@ import { CarImage } from '../components/ui'
 import { TimeSheet } from '../components/TimeSheet'
 import { VEHICLES, VEHICLE_ORDER, isVehicleType } from '../data/vehicles'
 import { bn } from '../lib/format'
-import { formatWhen, setWhen, useWhen } from '../lib/schedule'
+import { DRIVER_COST_PER_NIGHT, DRIVER_COST_SAME_DAY, driverCost, formatWhen, nightsBetween, roundFare, setReturnAt, setTripKind, setWhen, useReturnAt, useTripKind, useWhen } from '../lib/schedule'
 import type { VehicleType } from '../types'
 
 /** আনুমানিক ভাড়ার ধাপ। কোনো ড্রাইভারের আসল ভাড়া নয়, সেটা বুকিং পাঠালে দেখায় */
 const RANGE: Record<VehicleType, [number, number]> = {
   hiace: [2400, 2800], noah: [2300, 2600], premio: [2200, 2500], allion: [2300, 2600], axio: [2200, 2450], fielder: [2200, 2500],
 }
+const rangeOne = (t: VehicleType) => rangeText(t)
 const money = (n: number) => `৳${bn(n.toLocaleString('en-US'))}`
-const rangeText = (t: VehicleType) => `${money(RANGE[t][0])} – ${money(RANGE[t][1])}`
+const rangeText = (t: VehicleType, round = false, go: number | null = null, back: number | null = null) => {
+  const [lo, hi] = RANGE[t]
+  return round ? `${money(roundFare(lo, go, back))} – ${money(roundFare(hi, go, back))}` : `${money(lo)} – ${money(hi)}`
+}
 
 export default function ChooseRide() {
   const nav = useNavigate()
@@ -24,7 +28,14 @@ export default function ChooseRide() {
   const initial = params.get('type')
   const [selected, setSelected] = useState<VehicleType>(isVehicleType(initial) ? initial : 'hiace')
   const [timeOpen, setTimeOpen] = useState(false)
+  const [backOpen, setBackOpen] = useState(false)
   const when = useWhen()
+  const kind = useTripKind()
+  const back = useReturnAt()
+  const round = kind === 'round'
+  const cost = driverCost(when, back)
+  const nights = nightsBetween(when, back)
+  const rt = (t: VehicleType) => rangeText(t, round, when, back)
   const { data: counts } = useQuery({ queryKey: ['vehicle-summary'], queryFn: vehicleSummary })
 
   return (
@@ -48,9 +59,37 @@ export default function ChooseRide() {
           </button>
         </div>
 
+        <div className="px-5 pb-2">
+          <div role="tablist" aria-label="ট্রিপের ধরন" className="grid grid-cols-2 gap-1 rounded-2xl bg-bg p-1">
+            {([['oneway', 'এক দিকে', <ArrowUp key="a" size={18} />], ['round', 'রাউন্ড ট্রিপ', <ArrowDownUp key="b" size={18} />]] as const).map(([k, label, icon]) => (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={kind === k}
+                onClick={() => setTripKind(k)}
+                className={`flex h-11 items-center justify-center gap-2 rounded-xl text-[15px] font-bold ${kind === k ? 'bg-lime text-ink' : 'text-mu'}`}
+              >
+                {icon}
+                {label}
+              </button>
+            ))}
+          </div>
+          {round && (
+            <button type="button" onClick={() => setBackOpen(true)} className="mt-2 flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-line px-3 text-left">
+              <CalendarDays size={18} className="text-lime" aria-hidden="true" />
+              <span className="flex-1">
+                <span className="block text-xs text-mu">ফেরার সময়</span>
+                <span className="block text-[15px] font-semibold">{back == null ? 'ফেরার সময় বাছুন' : formatWhen(back)}</span>
+              </span>
+              <ChevronDown size={16} className="text-mu" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
         <div className="flex flex-col gap-1.5 px-3 pb-44 lg:pb-4">
           {VEHICLE_ORDER.map((t) => (
-            <RideRow key={t} type={t} count={counts?.[t]} selected={selected === t} onSelect={setSelected} />
+            <RideRow key={t} type={t} range={rt(t)} count={counts?.[t]} selected={selected === t} onSelect={setSelected} />
           ))}
 
           <div className="mx-1 mt-3 rounded-2xl bg-okbg p-4 text-ok">
@@ -60,6 +99,15 @@ export default function ChooseRide() {
               <li className="flex items-center gap-2.5"><Fuel size={18} aria-hidden="true" />তেল বা গ্যাসের খরচ</li>
               <li className="flex items-center gap-2.5"><UserRound size={18} aria-hidden="true" />ড্রাইভারের খরচ ও ভাতা</li>
             </ul>
+            {round && (
+              <div className="mt-3 rounded-xl bg-black/25 p-3 text-[15px]">
+                <p className="mb-1.5 font-bold">{VEHICLES[selected].fullName}, রাউন্ড ট্রিপ</p>
+                <p className="flex justify-between"><span>যাওয়া</span><span>{rangeOne(selected)}</span></p>
+                <p className="flex justify-between"><span>ফেরা</span><span>{rangeOne(selected)}</span></p>
+                <p className="flex justify-between font-semibold"><span>ড্রাইভার খরচ{nights > 0 ? ` (${bn(nights)} রাত)` : ' (অপেক্ষা ও ভাতা)'}</span><span>+ {money(cost)}</span></p>
+                <p className="mt-1.5 text-[13px] opacity-80">একই দিনে ফিরলে {money(DRIVER_COST_SAME_DAY)}, রাত কাটালে প্রতি রাতে {money(DRIVER_COST_PER_NIGHT)}।</p>
+              </div>
+            )}
             <p className="mt-3 text-[13px] opacity-80">দাম আনুমানিক। ড্রাইভারের আসল ভাড়া বুকিং পাঠালে দেখাবে, কথা বলে বদলানো যাবে।</p>
           </div>
 
@@ -72,10 +120,19 @@ export default function ChooseRide() {
         <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[480px] border-t border-line bg-surf px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 lg:sticky lg:max-w-none lg:rounded-b-[28px]">
           <button type="button" onClick={() => nav(`/drivers?type=${selected}`)} className="flex h-14 w-full flex-col items-center justify-center rounded-[18px] bg-lime leading-tight text-ink">
             <span className="text-lg font-bold">{VEHICLES[selected].fullName} বাছুন</span>
-            <span className="text-[13px] font-semibold">আনুমানিক {rangeText(selected)}</span>
+            <span className="text-[13px] font-semibold">আনুমানিক {rt(selected)}{round ? ' · রাউন্ড ট্রিপ' : ''}</span>
           </button>
         </div>
       </div>
+      {backOpen && (
+        <TimeSheet
+          title="ফেরার সময়"
+          min={when ?? Date.now()}
+          value={back ?? Math.max(when ?? Date.now(), Date.now()) + 5 * 3_600_000}
+          onDone={(ts) => { setReturnAt(ts); setBackOpen(false) }}
+          onClose={() => setBackOpen(false)}
+        />
+      )}
       {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false) }} onClose={() => setTimeOpen(false)} />}
     </div>
   )
@@ -91,7 +148,7 @@ function Seats({ n }: { n: string }) {
   )
 }
 
-function RideRow({ type, count, selected, onSelect }: { type: VehicleType; count?: number; selected: boolean; onSelect: (t: VehicleType) => void }) {
+function RideRow({ type, range, count, selected, onSelect }: { type: VehicleType; range: string; count?: number; selected: boolean; onSelect: (t: VehicleType) => void }) {
   const v = VEHICLES[type]
   return (
     <button
@@ -110,7 +167,7 @@ function RideRow({ type, count, selected, onSelect }: { type: VehicleType; count
             <Seats n={bn(v.seats)} />
           </span>
         </span>
-        <span className="block text-[15px] font-bold text-lime">{rangeText(type)}</span>
+        <span className="block text-[15px] font-bold text-lime">{range}</span>
         <span className="block text-[13px] text-mu">{v.tagline}</span>
         <span className="block text-[13px]">{count === undefined ? '…' : count > 0 ? `${bn(count)} জন ড্রাইভার আছে` : 'এখন কেউ নেই'}</span>
       </span>

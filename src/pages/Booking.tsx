@@ -9,7 +9,7 @@ import { VEHICLES } from '../data/vehicles'
 import { bn, taka } from '../lib/format'
 import { success } from '../lib/haptics'
 import { useRoute } from '../lib/route'
-import { dayLabel, formatWhen, setWhen, timeLabel, useWhen } from '../lib/schedule'
+import { DRIVER_COST_PER_NIGHT, DRIVER_COST_SAME_DAY, dayLabel, driverCost, formatWhen, nightsBetween, roundFare, setReturnAt, setWhen, timeLabel, useReturnAt, useTripKind, useWhen } from '../lib/schedule'
 
 export default function Booking() {
   const route = useRoute()
@@ -23,6 +23,11 @@ export default function Booking() {
   const [finalFare, setFinalFare] = useState('')
   const when = useWhen()
   const [timeOpen, setTimeOpen] = useState(false)
+  const [backOpen, setBackOpen] = useState(false)
+  const round = useTripKind() === 'round'
+  const back = useReturnAt()
+  const cost = driverCost(when, back)
+  const nights = nightsBetween(when, back)
   const maxSeats = d ? VEHICLES[d.vehicleType].seats : 10
 
   const confirm = useMutation({
@@ -35,8 +40,8 @@ export default function Booking() {
 
   // ড্রাইভারের ভাড়া এলে চূড়ান্ত ভাড়ার ঘরে বসে যায়, দরকারে বদলানো যায়
   useEffect(() => {
-    if (quote) setFinalFare((f) => f || String(quote.listedFare))
-  }, [quote])
+    if (quote) setFinalFare(String(round ? roundFare(quote.listedFare, when, back) : quote.listedFare))
+  }, [quote, round, when, back])
 
   const fareNumber = Number(finalFare.replace(/[^0-9]/g, ''))
   const fareValid = fareNumber >= 500 && fareNumber <= 10000
@@ -82,6 +87,17 @@ export default function Booking() {
           <span className="text-sm font-semibold text-lime">বদলান</span>
         </button>
 
+        {round && (
+          <button type="button" onClick={() => setBackOpen(true)} className="flex items-center gap-2.5 rounded-[18px] bg-surf px-3.5 py-2.5 text-left">
+            <Clock size={20} aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block text-xs text-mu">ফেরার সময় · রাউন্ড ট্রিপ</span>
+              <span className="block font-bold">{back == null ? 'বাছুন' : formatWhen(back)}</span>
+            </span>
+            <span className="text-sm font-semibold text-lime">বদলান</span>
+          </button>
+        )}
+
         <div className="flex items-center gap-2.5 rounded-[18px] bg-surf py-2 pl-3.5 pr-2">
           <User size={20} aria-hidden="true" />
           <div className="flex-1">
@@ -102,7 +118,15 @@ export default function Booking() {
           <p className="flex items-center gap-1.5 text-sm font-semibold">
             <Lock size={16} className="text-lime" aria-hidden="true" /> ড্রাইভারের ভাড়া
           </p>
-          <p className="mt-1 text-4xl font-bold leading-tight text-lime">{quoteLoading || !quote ? '…' : taka(quote.listedFare)}</p>
+          <p className="mt-1 text-4xl font-bold leading-tight text-lime">{quoteLoading || !quote ? '…' : taka(round ? roundFare(quote.listedFare, when, back) : quote.listedFare)}</p>
+          {round && quote && (
+            <div className="mt-2 text-sm text-mu">
+              <p className="flex justify-between"><span>যাওয়া</span><span>{taka(quote.listedFare)}</span></p>
+              <p className="flex justify-between"><span>ফেরা</span><span>{taka(quote.listedFare)}</span></p>
+              <p className="flex justify-between text-white"><span>ড্রাইভার খরচ{nights > 0 ? ` (${bn(nights)} রাত × ${taka(DRIVER_COST_PER_NIGHT)})` : ` (অপেক্ষা ও ভাতা)`}</span><span>+ {taka(cost)}</span></p>
+              {nights === 0 && <p className="mt-1 text-[12px]">রাত কাটালে প্রতি রাতে {taka(DRIVER_COST_PER_NIGHT)}। একই দিনে {taka(DRIVER_COST_SAME_DAY)}।</p>}
+            </div>
+          )}
           <div className="mt-3 flex gap-2">
             <a href="tel:" className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 text-sm font-semibold">
               <Phone size={16} aria-hidden="true" /> কল
@@ -137,6 +161,15 @@ export default function Booking() {
         </div>
         </div>
       </form>
+      {backOpen && (
+        <TimeSheet
+          title="ফেরার সময়"
+          min={when ?? Date.now()}
+          value={back ?? Math.max(when ?? Date.now(), Date.now()) + 5 * 3_600_000}
+          onDone={(ts) => { setReturnAt(ts); setBackOpen(false) }}
+          onClose={() => setBackOpen(false)}
+        />
+      )}
       {timeOpen && <TimeSheet value={when} onDone={(ts) => { setWhen(ts); setTimeOpen(false) }} onClose={() => setTimeOpen(false)} />}
     </div>
   )

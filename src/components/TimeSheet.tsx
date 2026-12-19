@@ -55,7 +55,7 @@ function Wheel({ label, items, index, onChange, className = '' }: { label: strin
   )
 }
 
-export function TimeSheet({ value, onDone, onClose }: { value: number | null; onDone: (ts: number) => void; onClose: () => void }) {
+export function TimeSheet({ value, onDone, onClose, title = 'সময় বাছুন', min }: { value: number | null; onDone: (ts: number) => void; onClose: () => void; title?: string; min?: number }) {
   const [now] = useState(() => Date.now())
   const start = value ?? defaultSlot(now)
   const sd = new Date(start)
@@ -73,7 +73,7 @@ export function TimeSheet({ value, onDone, onClose }: { value: number | null; on
     const h24 = ((hour + 1) % 12) + (pm ? 12 : 0)
     return new Date(base.getFullYear(), base.getMonth(), base.getDate(), h24, minute).getTime()
   }, [days, dayI, hour, minute, pm])
-  const past = ts < now
+  const past = ts < (min ?? now)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -86,12 +86,12 @@ export function TimeSheet({ value, onDone, onClose }: { value: number | null; on
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="সময় বাছুন"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className="sheet-up w-full max-w-[480px] rounded-t-[28px] bg-surf px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 md:rounded-[28px]"
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
-        <h2 className="text-2xl font-bold">সময় বাছুন</h2>
+        <h2 className="text-2xl font-bold">{title}</h2>
 
         <div className="relative mt-3">
           <div className="pointer-events-none absolute inset-x-0 top-1/2 h-11 -translate-y-1/2 rounded-xl bg-surf2" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function TimeSheet({ value, onDone, onClose }: { value: number | null; on
         </div>
 
         <p className={`mt-3 text-center text-[15px] ${past ? 'text-[#FF9C8A]' : 'text-mu'}`} aria-live="polite">
-          {past ? 'এখনকার আগের সময় বাছা যাবে না' : formatWhen(ts)}
+          {past ? (min ? 'যাওয়ার সময়ের আগে ফেরা যাবে না' : 'এখনকার আগের সময় বাছা যাবে না') : formatWhen(ts)}
         </p>
 
         <button
