@@ -84,9 +84,11 @@ export default function Chat() {
           <h1 className="truncate text-[17px] font-bold leading-tight">{d.name}</h1>
           <p className="truncate text-xs text-mu">{d.model} {d.year} · {d.stand}</p>
         </div>
-        <a href="tel:" aria-label="ড্রাইভারকে কল করুন" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surf">
-          <Phone size={19} />
-        </a>
+        {confirmed && (
+          <Link to="/trip" aria-label="ড্রাইভারের নাম্বার ও ট্রিপের তথ্য" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surf">
+            <Phone size={19} />
+          </Link>
+        )}
       </header>
 
       <div role="log" aria-live="polite" aria-label="চ্যাট" className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
@@ -116,7 +118,7 @@ export default function Chat() {
         <div className="mx-4 mb-2 flex items-center gap-3 rounded-2xl bg-okbg px-4 py-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok text-ink"><Check size={18} /></span>
           <p className="flex-1 text-sm font-semibold text-ok">বুকিং কনফার্ম · {taka(t.fare ?? 0)}</p>
-          <Link to="/trip" className="rounded-xl bg-ok px-3.5 py-2 text-sm font-bold text-ink">আমার ট্রিপ</Link>
+          <Link to="/trip" className="rounded-xl bg-ok px-3.5 py-2 text-sm font-bold text-ink">নাম্বার ও PIN</Link>
         </div>
       ) : (
         canConfirm && latest && (

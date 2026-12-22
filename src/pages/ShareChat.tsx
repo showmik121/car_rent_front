@@ -62,7 +62,7 @@ export default function ShareChat() {
       nConfirm(key, fare, [`${t.peer.name}-এর সিট কনফার্ম · ${taka(fare)} / সিট`])
       answerRequest(Number(id), 'accepted', fare)
     } else {
-      nConfirm(key, fare, [`সিট কনফার্ম হয়েছে · ${taka(fare)} / সিট`, 'ভাড়া ক্যাশে, পিকআপ পয়েন্টে হোস্টকে দিন'])
+      nConfirm(key, fare, [`সিট কনফার্ম হয়েছে · ${taka(fare)} / সিট`, 'ভাড়া ক্যাশে, পিকআপ পয়েন্টে হোস্টকে দিন। নাম্বার ও PIN "আমার ট্রিপ" পেজে আছে'])
     }
   }
 
@@ -79,9 +79,9 @@ export default function ShareChat() {
         </div>
         {womenOnly && <Pill tone="women">শুধু নারী</Pill>}
         {confirmed && (
-          <a href="tel:" aria-label="কল করুন" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surf">
+          <Link to="/trip" aria-label="নাম্বার ও ট্রিপের তথ্য" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-surf">
             <Phone size={19} />
-          </a>
+          </Link>
         )}
       </header>
 
@@ -115,7 +115,7 @@ export default function ShareChat() {
         <div className="mx-4 mb-2 flex items-center gap-3 rounded-2xl bg-okbg px-4 py-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ok text-ink"><Check size={18} /></span>
           <p className="flex-1 text-sm font-semibold text-ok">সিট কনফার্ম · {taka(t.fare ?? 0)} / সিট</p>
-          <Link to={isHost ? '/share/new' : '/share'} className="rounded-xl bg-ok px-3.5 py-2 text-sm font-bold text-ink">{isHost ? 'পোস্ট দেখুন' : 'ঠিক আছে'}</Link>
+          <Link to="/trip" className="rounded-xl bg-ok px-3.5 py-2 text-sm font-bold text-ink">নাম্বার ও PIN</Link>
         </div>
       ) : (
         <>

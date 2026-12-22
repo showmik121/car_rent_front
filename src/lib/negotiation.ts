@@ -23,7 +23,9 @@ const threads = new Map<string, NThread>()
 const listeners = new Set<() => void>()
 let seq = 0
 
-const emit = () => listeners.forEach((l) => l())
+let version = 0
+let cache: { v: number; list: { key: string; t: NThread }[] } = { v: -1, list: [] }
+const emit = () => { version++; listeners.forEach((l) => l()) }
 const patch = (key: string, fn: (t: NThread) => NThread) => {
   const t = threads.get(key)
   if (!t) return
@@ -114,4 +116,17 @@ export function nSendOffer(key: string, amount: number) {
 
 export function nConfirm(key: string, fare: number, notes: string[]) {
   patch(key, (t) => append({ ...t, status: 'confirmed', fare }, notes.map((text) => ({ kind: 'system' as const, text }))))
+}
+
+/** কনফার্ম হওয়া সব সিট-শেয়ার চ্যাট (জয়েনকারী ও হোস্ট দুই দিকের) */
+export function useConfirmedThreads(): { key: string; t: NThread }[] {
+  return useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => { listeners.delete(cb) } },
+    () => {
+      if (cache.v !== version) {
+        cache = { v: version, list: [...threads].filter(([, t]) => t.status === 'confirmed').map(([key, t]) => ({ key, t })) }
+      }
+      return cache.list
+    },
+  )
 }

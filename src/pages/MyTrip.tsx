@@ -3,9 +3,13 @@ import { Check, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getMyTrip } from '../api'
+import { TripDay } from '../components/TripDay'
 import { CarImage, Loading, PageHeader, Pill } from '../components/ui'
 import { taka } from '../lib/format'
+import { useConfirmedThreads } from '../lib/negotiation'
+import { useRoute } from '../lib/route'
 import { useMyPost } from '../lib/sharePost'
+import { useDay } from '../lib/tripDay'
 import type { TripStep } from '../types'
 
 const STEPS: { key: TripStep; label: string; sub?: string }[] = [
@@ -20,9 +24,14 @@ export default function MyTrip() {
   const { data: trip, isLoading } = useQuery({ queryKey: ['my-trip'], queryFn: getMyTrip })
   const [seats, setSeats] = useState<1 | 2>(1)
   const myPost = useMyPost()
+  const route = useRoute()
+  const confirmed = useConfirmedThreads()
+  const day = useDay('driver:t1')
+  const routeText = `${route.from} → ${route.to}`
 
   if (isLoading || !trip) return <Loading />
-  const current = STEPS.findIndex((s) => s.key === trip.step)
+  const stepKey: TripStep = day.status === 'scheduled' ? 'fare_agreed' : day.status === 'done' ? 'arrived' : 'departing'
+  const current = STEPS.findIndex((s) => s.key === stepKey)
 
   return (
     <>
@@ -60,6 +69,19 @@ export default function MyTrip() {
             )
           })}
         </ol>
+
+        <div className="flex flex-col gap-3.5 md:col-span-2 lg:col-span-1">
+          <TripDay tripKey="driver:t1" role="passenger" peerName={trip.driverName} peerLabel="আপনার ড্রাইভার" route={routeText} when={trip.departAt} pickup={route.from} />
+          {confirmed.map(({ key, t }) => {
+            const host = key.startsWith('host:')
+            return (
+              <div key={key} className="flex flex-col gap-1.5">
+                <p className="px-1 text-sm font-semibold text-mu">{host ? 'আপনার সিট শেয়ার · জয়েনকারী' : 'সিট শেয়ার ট্রিপ'}</p>
+                <TripDay tripKey={key} role={host ? 'provider' : 'passenger'} peerName={t.peer.name} peerLabel={host ? 'জয়েনকারী' : 'হোস্ট'} route={routeText} when={host ? (myPost?.departAt ?? '') : trip.departAt} pickup={host ? myPost?.pickup : undefined} womenOnly={host ? myPost?.womenOnly : undefined} />
+              </div>
+            )
+          })}
+        </div>
 
         <section className="rounded-3xl bg-surf2 p-4 md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
           <div className="flex items-center gap-2.5">
