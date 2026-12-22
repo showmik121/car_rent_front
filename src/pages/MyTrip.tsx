@@ -9,7 +9,10 @@ import { taka } from '../lib/format'
 import { useConfirmedThreads } from '../lib/negotiation'
 import { useRoute } from '../lib/route'
 import { useMyPost } from '../lib/sharePost'
+import { useThread } from '../lib/chat'
 import { useDay } from '../lib/tripDay'
+
+const MY_TRIP_DRIVER = 'd1'
 import type { TripStep } from '../types'
 
 const STEPS: { key: TripStep; label: string; sub?: string }[] = [
@@ -27,6 +30,7 @@ export default function MyTrip() {
   const route = useRoute()
   const confirmed = useConfirmedThreads()
   const day = useDay('driver:t1')
+  const driverChat = useThread(MY_TRIP_DRIVER)
   const routeText = `${route.from} → ${route.to}`
 
   if (isLoading || !trip) return <Loading />
@@ -71,13 +75,13 @@ export default function MyTrip() {
         </ol>
 
         <div className="flex flex-col gap-3.5 md:col-span-2 lg:col-span-1">
-          <TripDay tripKey="driver:t1" role="passenger" peerName={trip.driverName} peerLabel="আপনার ড্রাইভার" route={routeText} when={trip.departAt} pickup={route.from} />
+          <TripDay tripKey="driver:t1" role="passenger" peerName={trip.driverName} peerLabel="আপনার ড্রাইভার" route={routeText} when={trip.departAt} pickup={route.from} vehicle={trip.model} plate={trip.plate} chatTo={driverChat.started ? `/chat/${trip.driverId}` : undefined} />
           {confirmed.map(({ key, t }) => {
             const host = key.startsWith('host:')
             return (
               <div key={key} className="flex flex-col gap-1.5">
                 <p className="px-1 text-sm font-semibold text-mu">{host ? 'আপনার সিট শেয়ার · জয়েনকারী' : 'সিট শেয়ার ট্রিপ'}</p>
-                <TripDay tripKey={key} role={host ? 'provider' : 'passenger'} peerName={t.peer.name} peerLabel={host ? 'জয়েনকারী' : 'হোস্ট'} route={routeText} when={host ? (myPost?.departAt ?? '') : trip.departAt} pickup={host ? myPost?.pickup : undefined} womenOnly={host ? myPost?.womenOnly : undefined} />
+                <TripDay tripKey={key} role={host ? 'provider' : 'passenger'} peerName={t.peer.name} peerLabel={host ? 'জয়েনকারী' : 'হোস্ট'} route={routeText} when={t.info.departAt} pickup={t.info.pickup} womenOnly={host ? myPost?.womenOnly : undefined} chatTo={`/share/chat/${host ? 'host' : 'join'}/${key.slice(key.indexOf(':') + 1)}`} />
               </div>
             )
           })}

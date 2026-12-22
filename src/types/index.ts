@@ -17,6 +17,8 @@ export type Availability = { kind: 'now' } | { kind: 'at'; time: string }
 /** তালিকায় দেখানোর মতো তথ্য। ভাড়া এখানে নেই: ড্রাইভারের ভাড়া পাবলিক নয়। */
 export interface DriverPublic {
   id: string
+  /** গাড়ির নাম্বার প্লেট */
+  plate?: string
   name: string
   initial: string
   rating: number
@@ -67,6 +69,7 @@ export type TripStep = 'requested' | 'fare_agreed' | 'departing' | 'arrived' | '
 
 export interface Trip {
   id: string
+  plate?: string
   driverId: string
   driverName: string
   driverInitial: string

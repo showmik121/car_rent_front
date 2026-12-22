@@ -2,7 +2,7 @@
 import type { DriverBooking, DriverPublic, DriverStats, ReturnPost, SeatSharePost, Trip } from '../types'
 
 export const DRIVERS: DriverPublic[] = [
-  { id: 'd1', name: 'করিম ভাই', initial: 'ক', rating: 4.9, trips: 120, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2019, features: ['AC', '10 seats'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
+  { id: 'd1', plate: 'ঢাকা মেট্রো ছ-১২-৩৪৫৬', name: 'করিম ভাই', initial: 'ক', rating: 4.9, trips: 120, vehicleType: 'hiace', model: 'Toyota HiAce', year: 2019, features: ['AC', '10 seats'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
   { id: 'd2', name: 'রহিম মিয়া', initial: 'র', rating: 4.8, trips: 95, vehicleType: 'premio', model: 'Toyota Premio', year: 2018, features: ['AC', '4 seats'], condition: 'Good', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
   { id: 'd3', name: 'জাহিদ ভাই', initial: 'জ', rating: 4.6, trips: 68, vehicleType: 'noah', model: 'Toyota Noah', year: 2017, features: ['AC', '7 seats'], condition: 'Fair', stand: 'Bus Stand', availability: { kind: 'at', time: 'At 10 AM' }, verified: true },
   { id: 'd4', name: 'সোহেল ভাই', initial: 'স', rating: 4.5, trips: 42, vehicleType: 'allion', model: 'Toyota Allion', year: 2020, features: ['AC', '4 seats'], condition: 'New', stand: 'Kapasia Bazar Stand', availability: { kind: 'now' }, verified: true },
@@ -32,7 +32,7 @@ export const RETURN_POSTS: ReturnPost[] = [
 ]
 
 export const MY_TRIP: Trip = {
-  id: 't1', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', vehicleType: 'hiace', model: 'Toyota HiAce', departAt: 'আজ বিকাল ৩:০০', agreedFare: 2300, step: 'departing',
+  id: 't1', plate: 'ঢাকা মেট্রো ছ-১২-৩৪৫৬', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', vehicleType: 'hiace', model: 'Toyota HiAce', departAt: 'আজ বিকাল ৩:০০', agreedFare: 2300, step: 'departing',
 }
 
 export const DRIVER_BOOKINGS: DriverBooking[] = [

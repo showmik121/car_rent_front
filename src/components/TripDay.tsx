@@ -1,5 +1,6 @@
-import { Check, Copy, Lock, MapPin, Phone, Share2, ShieldCheck } from 'lucide-react'
+import { Car, Check, Clock, Copy, Lock, MapPin, MessageCircle, Phone, Share2, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { advance, demoPhone, MAX_TRIES, pinFor, useDay, verifyPin } from '../lib/tripDay'
 import type { DayStatus } from '../lib/tripDay'
 import { bn } from '../lib/format'
@@ -16,6 +17,11 @@ interface Props {
   when: string
   pickup?: string
   womenOnly?: boolean
+  /** গাড়ির নাম ও নাম্বার প্লেট */
+  vehicle?: string
+  plate?: string
+  /** চ্যাট পেজের পথ; না দিলে চ্যাট বোতাম দেখাবে না */
+  chatTo?: string
 }
 
 const STAGES: { key: DayStatus; label: string }[] = [
@@ -27,7 +33,7 @@ const STAGES: { key: DayStatus; label: string }[] = [
 ]
 
 /** কনফার্মের পর: নাম্বার শেয়ার, ওঠার PIN, ট্রিপের দিনের অবস্থা, পরিবারকে জানানো */
-export function TripDay({ tripKey, role, peerName, peerLabel, route, when, pickup, womenOnly }: Props) {
+export function TripDay({ tripKey, role, peerName, peerLabel, route, when, pickup, womenOnly, vehicle, plate, chatTo }: Props) {
   const day = useDay(tripKey)
   const [pin, setPin] = useState('')
   const [msg, setMsg] = useState('')
@@ -74,6 +80,12 @@ export function TripDay({ tripKey, role, peerName, peerLabel, route, when, picku
         ))}
       </ol>
 
+      <dl className="flex flex-col gap-1.5 text-sm">
+        <div className="flex items-center gap-1.5"><Clock size={15} className="shrink-0 text-lime" aria-hidden="true" /><dt className="sr-only">সময়</dt><dd><b>{when}</b></dd></div>
+        {pickup && <div className="flex items-center gap-1.5"><MapPin size={15} className="shrink-0 text-lime" aria-hidden="true" /><dt className="text-mu">পিকআপ:</dt><dd><b>{pickup}</b></dd></div>}
+        {(vehicle || plate) && <div className="flex items-center gap-1.5"><Car size={15} className="shrink-0 text-lime" aria-hidden="true" /><dt className="text-mu">গাড়ি:</dt><dd><b>{[vehicle, plate].filter(Boolean).join(' · ')}</b></dd></div>}
+      </dl>
+
       <div className="rounded-2xl bg-bg p-3.5">
         <p className="text-xs text-mu">{peerLabel}</p>
         <p className="font-bold leading-tight">{peerName}</p>
@@ -84,6 +96,7 @@ export function TripDay({ tripKey, role, peerName, peerLabel, route, when, picku
             <p className="mt-1.5 text-xl font-bold tracking-wide" dir="ltr">{bn(phone)}</p>
             <div className="mt-2.5 flex gap-2">
               <a href={`tel:${phone}`} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] bg-lime font-bold text-ink"><Phone size={16} aria-hidden="true" /> কল করুন</a>
+              {chatTo && <Link to={chatTo} className="flex h-11 items-center gap-1.5 rounded-[14px] bg-surf2 px-4 text-sm font-bold"><MessageCircle size={15} aria-hidden="true" /> চ্যাট</Link>}
               <button type="button" onClick={copy} aria-label="নাম্বার কপি" className="flex h-11 items-center gap-1.5 rounded-[14px] bg-surf2 px-4 text-sm font-bold"><Copy size={15} aria-hidden="true" /> {copied ? 'কপি হয়েছে' : 'কপি'}</button>
             </div>
             <p className="mt-2 text-xs text-mu">
@@ -94,7 +107,6 @@ export function TripDay({ tripKey, role, peerName, peerLabel, route, when, picku
         )}
       </div>
 
-      {pickup && <p className="flex items-center gap-1.5 text-sm"><MapPin size={15} className="shrink-0 text-lime" aria-hidden="true" /> পিকআপ: <b>{pickup}</b></p>}
 
       {role === 'passenger' && !done && day.status !== 'started' && (
         <div className="rounded-2xl border-[1.5px] border-lime p-3.5">
@@ -119,7 +131,7 @@ export function TripDay({ tripKey, role, peerName, peerLabel, route, when, picku
         <Share2 size={15} aria-hidden="true" /> পরিবারকে ট্রিপের তথ্য পাঠান
       </button>
 
-      <DemoPanel tripKey={tripKey} role={role} day={day.status} pin={pin} setPin={setPin} onSubmit={submitPin} locked={locked} passengerPin={passengerPin} />
+      <DemoPanel peerLabel={peerLabel} tripKey={tripKey} role={role} day={day.status} pin={pin} setPin={setPin} onSubmit={submitPin} locked={locked} passengerPin={passengerPin} />
     </section>
   )
 }
@@ -134,17 +146,17 @@ function PinEntry({ pin, setPin, onSubmit, disabled }: { pin: string; setPin: (v
 }
 
 /** ডেমোতে অন্য পক্ষের স্ক্রিনের কাজ এখান থেকে চালানো যায়; আসল অ্যাপে থাকবে না */
-function DemoPanel({ tripKey, role, day, pin, setPin, onSubmit, locked, passengerPin }: { tripKey: string; role: 'passenger' | 'provider'; day: DayStatus; pin: string; setPin: (v: string) => void; onSubmit: () => void; locked: boolean; passengerPin: string }) {
+function DemoPanel({ peerLabel, tripKey, role, day, pin, setPin, onSubmit, locked, passengerPin }: { peerLabel: string; tripKey: string; role: 'passenger' | 'provider'; day: DayStatus; pin: string; setPin: (v: string) => void; onSubmit: () => void; locked: boolean; passengerPin: string }) {
   if (day === 'done') return null
   return (
     <div className="rounded-2xl border border-dashed border-line p-3 text-sm">
-      <p className="text-xs text-mu">ডেমো: {role === 'passenger' ? 'ড্রাইভারের স্ক্রিন' : 'যাত্রীর স্ক্রিন'}</p>
+      <p className="text-xs text-mu">ডেমো: {role === 'passenger' ? `${peerLabel.replace('আপনার ', '')}র স্ক্রিন` : 'যাত্রীর স্ক্রিন'}</p>
       {role === 'passenger' ? (
         <div className="mt-2 flex flex-col gap-2">
-          {day === 'scheduled' && <button type="button" onClick={() => advance(tripKey, 'enroute')} className="h-10 rounded-xl bg-surf2 font-semibold">ড্রাইভার: রওনা দিয়েছি</button>}
-          {day === 'enroute' && <button type="button" onClick={() => advance(tripKey, 'arrived')} className="h-10 rounded-xl bg-surf2 font-semibold">ড্রাইভার: পিকআপে পৌঁছেছি</button>}
+          {day === 'scheduled' && <button type="button" onClick={() => advance(tripKey, 'enroute')} className="h-10 rounded-xl bg-surf2 font-semibold">রওনা দিয়েছি</button>}
+          {day === 'enroute' && <button type="button" onClick={() => advance(tripKey, 'arrived')} className="h-10 rounded-xl bg-surf2 font-semibold">পিকআপে পৌঁছেছি</button>}
           {day === 'arrived' && <PinEntry pin={pin} setPin={setPin} onSubmit={onSubmit} disabled={locked} />}
-          {day === 'started' && <button type="button" onClick={() => advance(tripKey, 'done')} className="h-10 rounded-xl bg-surf2 font-semibold">ড্রাইভার: ট্রিপ শেষ করুন</button>}
+          {day === 'started' && <button type="button" onClick={() => advance(tripKey, 'done')} className="h-10 rounded-xl bg-surf2 font-semibold">ট্রিপ শেষ করুন</button>}
         </div>
       ) : (
         <p className="mt-1.5 text-xs text-mu">যাত্রীর PIN: <b className="text-white">{bn(passengerPin)}</b></p>

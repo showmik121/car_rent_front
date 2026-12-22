@@ -16,6 +16,8 @@ export interface NThread {
   fare?: number
   peer: Peer
   seats: number
+  /** ট্রিপের সময় ও পিকআপ, কনফার্মড কার্ডে দেখানোর জন্য */
+  info: { pickup: string; departAt: string }
 }
 
 // এখন নকল সহযাত্রী জবাব দেয়; ব্যাকএন্ড হলে এখানে সকেট/পোলিং বসবে।
@@ -77,7 +79,7 @@ function respond(key: string, mineId: number, amount: number) {
 export function startJoinChat(post: SeatSharePost, seats: 1 | 2, offer: number) {
   const key = joinKey(post.id)
   if (threads.has(key)) return
-  const base: NThread = { msgs: [], typing: false, status: 'open', peer: { role: 'seller', anchor: post.askingPrice, name: post.hostName, initial: post.hostInitial }, seats }
+  const base: NThread = { msgs: [], typing: false, status: 'open', peer: { role: 'seller', anchor: post.askingPrice, name: post.hostName, initial: post.hostInitial }, seats, info: { pickup: post.pickup, departAt: post.departAt } }
   threads.set(key, append(base, [
     { kind: 'system', text: 'জয়েন রিকোয়েস্ট পাঠানো হয়েছে' },
     { kind: 'system', text: SAFETY },
@@ -93,7 +95,7 @@ export function startJoinChat(post: SeatSharePost, seats: 1 | 2, offer: number) 
 export function startHostChat(r: JoinRequest, post: MyPost) {
   const key = hostKey(r.id)
   if (threads.has(key)) return
-  const base: NThread = { msgs: [], typing: false, status: 'open', peer: { role: 'buyer', anchor: r.offer, name: r.name, initial: r.initial }, seats: r.seats }
+  const base: NThread = { msgs: [], typing: false, status: 'open', peer: { role: 'buyer', anchor: r.offer, name: r.name, initial: r.initial }, seats: r.seats, info: { pickup: post.pickup, departAt: post.departAt } }
   threads.set(key, append(base, [
     { kind: 'system', text: `জয়েন রিকোয়েস্ট · ${bn(r.seats)}টা সিট${post.womenOnly ? ' · শুধু নারী পোস্ট' : ''}` },
     { kind: 'system', text: SAFETY },
