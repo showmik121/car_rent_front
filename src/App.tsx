@@ -11,6 +11,7 @@ import PlaceSearch from './pages/PlaceSearch'
 import Placeholder from './pages/Placeholder'
 import ReturnTrips from './pages/ReturnTrips'
 import SeatShare from './pages/SeatShare'
+import ShareNew from './pages/ShareNew'
 
 const router = createBrowserRouter([
   {
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
     element: <PlainLayout />,
     children: [
       { path: '/choose', element: <ChooseRide /> },
+      { path: '/share/new', element: <ShareNew /> },
       { path: '/places', element: <PlaceSearch /> },
       { path: '/drivers/:id', element: <DriverProfile /> },
       { path: '/chat/:driverId', element: <Chat /> },

@@ -1,14 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { MessageSquare } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { listSharePosts } from '../api'
 import { Avatar, Chip, Loading, PageHeader, Pill } from '../components/ui'
 import { bn, taka } from '../lib/format'
+import { seatsTaken, useMyPost } from '../lib/sharePost'
 
 type When = 'today' | 'tomorrow' | 'all'
 
 export default function SeatShare() {
   const [when, setWhen] = useState<When>('today')
+  const mine = useMyPost()
   const { data, isLoading } = useQuery({ queryKey: ['share-posts'], queryFn: listSharePosts })
   const posts = data?.filter((p) => when === 'all' || (when === 'today' ? p.departAt.startsWith('আজ') : p.departAt.startsWith('কাল')))
 
@@ -29,6 +32,17 @@ export default function SeatShare() {
           <Chip active={when === 'tomorrow'} onClick={() => setWhen('tomorrow')}>কাল</Chip>
           <Chip active={when === 'all'} onClick={() => setWhen('all')}>সব সময়</Chip>
         </div>
+
+        {mine && (
+          <Link to="/share/new" className="flex items-center gap-2.5 rounded-3xl border-[1.5px] border-lime bg-surf p-3.5">
+            <Avatar initial="আ" accent />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-bold leading-tight">আপনার পোস্ট</h2>
+              <p className="text-xs text-mu">{mine.departAt} · {taka(mine.price)} / সিট</p>
+            </div>
+            <Pill tone="lime">{bn(mine.seats - seatsTaken(mine))}টা সিট খালি</Pill>
+          </Link>
+        )}
 
         {isLoading && <Loading />}
         {posts?.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো খালি সিট নেই।</p>}

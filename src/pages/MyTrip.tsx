@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Check, Users } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getMyTrip } from '../api'
 import { CarImage, Loading, PageHeader, Pill } from '../components/ui'
 import { taka } from '../lib/format'
+import { useMyPost } from '../lib/sharePost'
 import type { TripStep } from '../types'
 
 const STEPS: { key: TripStep; label: string; sub?: string }[] = [
@@ -17,6 +19,7 @@ const STEPS: { key: TripStep; label: string; sub?: string }[] = [
 export default function MyTrip() {
   const { data: trip, isLoading } = useQuery({ queryKey: ['my-trip'], queryFn: getMyTrip })
   const [seats, setSeats] = useState<1 | 2>(1)
+  const myPost = useMyPost()
 
   if (isLoading || !trip) return <Loading />
   const current = STEPS.findIndex((s) => s.key === trip.step)
@@ -75,7 +78,9 @@ export default function MyTrip() {
               </button>
             ))}
           </div>
-          <button type="button" className="mt-3 h-12 w-full rounded-[15px] bg-lime font-bold text-ink">সিট পোস্ট করুন</button>
+          <Link to={`/share/new?seats=${seats}`} className="mt-3 flex h-12 w-full items-center justify-center rounded-[15px] bg-lime font-bold text-ink">
+            {myPost ? 'আপনার পোস্ট দেখুন' : 'সিট পোস্ট করুন'}
+          </Link>
         </section>
       </main>
     </>
