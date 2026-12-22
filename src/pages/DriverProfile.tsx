@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { getDriver } from '../api'
 import { Avatar, CarImage, Loading, Pill, PrimaryButton, PrivateNote, Rating } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
+import { startThread } from '../lib/chat'
 
 export default function DriverProfile() {
   const { id = '' } = useParams()
@@ -67,9 +68,9 @@ export default function DriverProfile() {
             <MessageSquare size={18} aria-hidden="true" /> WhatsApp
           </a>
         </div>
-        <PrivateNote>Fare is shown when you send a booking. Negotiable with the driver.</PrivateNote>
+        <PrivateNote>Chat with the driver after you send a booking. Fare is shown there and is negotiable.</PrivateNote>
         <div className="flex-1" />
-        <PrimaryButton to={`/book/${d.id}`}>Send booking</PrimaryButton>
+        <PrimaryButton onClick={() => { startThread(d.id); nav(`/chat/${d.id}`) }}>Send booking</PrimaryButton>
       </div>
     </div>
   )

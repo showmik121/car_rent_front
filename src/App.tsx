@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { DriverLayout, PassengerLayout, PlainLayout } from './components/Layout'
-import Booking from './pages/Booking'
+import Chat from './pages/Chat'
 import ChooseRide from './pages/ChooseRide'
 import DriverProfile from './pages/DriverProfile'
 import Drivers from './pages/Drivers'
@@ -29,7 +29,7 @@ const router = createBrowserRouter([
       { path: '/choose', element: <ChooseRide /> },
       { path: '/places', element: <PlaceSearch /> },
       { path: '/drivers/:id', element: <DriverProfile /> },
-      { path: '/book/:driverId', element: <Booking /> },
+      { path: '/chat/:driverId', element: <Chat /> },
     ],
   },
   {
