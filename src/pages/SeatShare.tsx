@@ -1,10 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { MessageSquare } from 'lucide-react'
+import { MessageSquare, UserRoundCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DemoGender } from '../components/DemoGender'
+import { JoinSheet } from '../components/JoinSheet'
 import { listSharePosts } from '../api'
+import type { SeatSharePost } from '../types'
 import { Avatar, Chip, Loading, PageHeader, Pill } from '../components/ui'
 import { bn, taka } from '../lib/format'
+import { joinKey, useNThread } from '../lib/negotiation'
+import { useGender } from '../lib/profile'
 import { seatsTaken, useMyPost } from '../lib/sharePost'
 
 type When = 'today' | 'tomorrow' | 'all'
@@ -12,8 +17,11 @@ type When = 'today' | 'tomorrow' | 'all'
 export default function SeatShare() {
   const [when, setWhen] = useState<When>('today')
   const mine = useMyPost()
+  const gender = useGender()
+  const [womenFilter, setWomenFilter] = useState(false)
+  const [joining, setJoining] = useState<SeatSharePost | null>(null)
   const { data, isLoading } = useQuery({ queryKey: ['share-posts'], queryFn: listSharePosts })
-  const posts = data?.filter((p) => when === 'all' || (when === 'today' ? p.departAt.startsWith('আজ') : p.departAt.startsWith('কাল')))
+  const posts = data?.filter((p) => (when === 'all' || (when === 'today' ? p.departAt.startsWith('আজ') : p.departAt.startsWith('কাল'))) && (!womenFilter || p.womenOnly))
 
   return (
     <>
@@ -31,6 +39,7 @@ export default function SeatShare() {
           <Chip active={when === 'today'} onClick={() => setWhen('today')}>আজ</Chip>
           <Chip active={when === 'tomorrow'} onClick={() => setWhen('tomorrow')}>কাল</Chip>
           <Chip active={when === 'all'} onClick={() => setWhen('all')}>সব সময়</Chip>
+          <Chip active={womenFilter} onClick={() => setWomenFilter((v) => !v)}>শুধু নারী</Chip>
         </div>
 
         {mine && (
@@ -44,33 +53,52 @@ export default function SeatShare() {
           </Link>
         )}
 
+        <DemoGender />
+
         {isLoading && <Loading />}
         {posts?.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো খালি সিট নেই।</p>}
         <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
         {posts?.map((p) => (
-          <article key={p.id} className="rounded-3xl bg-surf p-3.5">
-            <div className="flex items-center gap-2.5">
-              <Avatar initial={p.hostInitial} />
-              <div className="min-w-0 flex-1">
-                <h2 className="font-bold leading-tight">{p.hostName}</h2>
-                <p className="text-xs text-mu">{p.departAt} · {p.pickup}</p>
-              </div>
-              <Pill tone="lime">{bn(p.seats)}টা সিট</Pill>
-            </div>
-            <div className="mt-2.5 flex items-end justify-between">
-              <div>
-                <p className="text-xs text-mu">শুরুর ভাড়া / সিট</p>
-                <p className="text-[21px] font-bold leading-tight">{taka(p.askingPrice)}</p>
-              </div>
-              <button type="button" className="flex h-11 items-center gap-1.5 rounded-[13px] bg-white px-4 text-sm font-bold text-ink">
-                <MessageSquare size={16} aria-hidden="true" /> দরদাম করুন
-              </button>
-            </div>
-          </article>
+          <PostCard key={p.id} p={p} gender={gender} onJoin={() => setJoining(p)} />
         ))}
         </div>
       </main>
+      {joining && <JoinSheet post={joining} onClose={() => setJoining(null)} />}
     </>
+  )
+}
+
+function PostCard({ p, gender, onJoin }: { p: SeatSharePost; gender: 'female' | 'male' | null; onJoin: () => void }) {
+  const thread = useNThread(joinKey(p.id))
+  const blocked = !!p.womenOnly && gender !== 'female'
+  return (
+    <article className="rounded-3xl bg-surf p-3.5">
+      <div className="flex items-center gap-2.5">
+        <Avatar initial={p.hostInitial} />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-bold leading-tight">{p.hostName}</h2>
+          <p className="text-xs text-mu">{p.departAt} · {p.pickup}</p>
+        </div>
+        <Pill tone="lime">{bn(p.seats)}টা সিট</Pill>
+      </div>
+      {p.womenOnly && <p className="mt-2"><Pill tone="women"><UserRoundCheck size={13} className="mr-1 inline" aria-hidden="true" />শুধু নারী সহযাত্রী</Pill></p>}
+      <div className="mt-2.5 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xs text-mu">শুরুর ভাড়া / সিট</p>
+          <p className="text-[21px] font-bold leading-tight">{taka(p.askingPrice)}</p>
+        </div>
+        {thread ? (
+          <Link to={`/share/chat/join/${p.id}`} className="flex h-11 items-center gap-1.5 rounded-[13px] bg-lime px-4 text-sm font-bold text-ink">
+            <MessageSquare size={16} aria-hidden="true" /> {thread.status === 'confirmed' ? 'কনফার্মড' : 'চ্যাট খুলুন'}
+          </Link>
+        ) : (
+          <button type="button" disabled={blocked} onClick={onJoin} className="flex h-11 items-center gap-1.5 rounded-[13px] bg-white px-4 text-sm font-bold text-ink disabled:opacity-40">
+            <MessageSquare size={16} aria-hidden="true" /> জয়েন রিকোয়েস্ট
+          </button>
+        )}
+      </div>
+      {blocked && !thread && <p className="mt-2 text-xs text-mu">এই পোস্টে শুধু নারী যাত্রী রিকোয়েস্ট পাঠাতে পারেন। উপরে ডেমো প্রোফাইল "নারী" করে দেখুন।</p>}
+    </article>
   )
 }
 

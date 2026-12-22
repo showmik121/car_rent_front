@@ -32,8 +32,8 @@ export function Rating({ value, trips }: { value: number; trips?: number }) {
   )
 }
 
-export function Pill({ children, tone = 'ok' }: { children: ReactNode; tone?: 'ok' | 'plain' | 'lime' }) {
-  const cls = tone === 'ok' ? 'bg-okbg text-ok' : tone === 'lime' ? 'bg-[#33391c] text-lime' : 'bg-surf2 text-white'
+export function Pill({ children, tone = 'ok' }: { children: ReactNode; tone?: 'ok' | 'plain' | 'lime' | 'women' }) {
+  const cls = tone === 'ok' ? 'bg-okbg text-ok' : tone === 'lime' ? 'bg-[#33391c] text-lime' : tone === 'women' ? 'bg-[#3A2540] text-[#F2B8F5]' : 'bg-surf2 text-white'
   return <span className={`inline-flex h-[26px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-xs font-bold ${cls}`}>{children}</span>
 }
 

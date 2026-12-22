@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, Users, X } from 'lucide-react'
+import { Check, MessageCircle, Users, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getMyTrip } from '../api'
+import { DemoGender } from '../components/DemoGender'
 import { Avatar, Loading, PageHeader, Pill, PrimaryButton } from '../components/ui'
 import { bn, taka } from '../lib/format'
 import { success } from '../lib/haptics'
+import { startHostChat } from '../lib/negotiation'
+import { useGender } from '../lib/profile'
 import { useRoute } from '../lib/route'
 import { answerRequest, closePost, collected, publishPost, seatsTaken, simulateRequests, useMyPost } from '../lib/sharePost'
 
@@ -14,10 +17,14 @@ const PRICE_CHIPS = [700, 800, 900]
 export default function ShareNew() {
   const [params] = useSearchParams()
   const route = useRoute()
+  const nav = useNavigate()
+  const gender = useGender()
   const { data: trip } = useQuery({ queryKey: ['my-trip'], queryFn: getMyTrip })
   const post = useMyPost()
   const [seats, setSeats] = useState<1 | 2>(params.get('seats') === '2' ? 2 : 1)
   const [price, setPrice] = useState('800')
+  const [womenOnly, setWomenOnly] = useState(false)
+  const canWomenOnly = gender === 'female'
 
   useEffect(() => {
     if (!post) return
@@ -51,6 +58,7 @@ export default function ShareNew() {
               </div>
               <Pill tone="lime">{bn(left)}টা সিট খালি</Pill>
             </div>
+            {post.womenOnly && <p className="mt-2"><Pill tone="women">শুধু নারী সহযাত্রী</Pill></p>}
             <div className="mt-2.5">
               <p className="text-xs text-mu">শুরুর ভাড়া / সিট</p>
               <p className="text-[21px] font-bold leading-tight">{taka(post.price)}</p>
@@ -78,7 +86,7 @@ export default function ShareNew() {
                     <Avatar initial={r.initial} />
                     <div className="min-w-0 flex-1">
                       <h3 className="font-bold leading-tight">{r.name}</h3>
-                      <p className="text-xs text-mu">১টা সিট · প্রস্তাব <b className="text-white">{taka(r.offer)}</b></p>
+                      <p className="text-xs text-mu">{bn(r.seats)}টা সিট · প্রস্তাব <b className="text-white">{taka(r.offer)}</b>{r.status === 'accepted' && r.agreed ? <> · ঠিক হয়েছে <b className="text-ok">{taka(r.agreed)}</b></> : null}</p>
                     </div>
                     {r.status === 'accepted' && <Pill>রাজি</Pill>}
                     {r.status === 'declined' && <Pill tone="plain">বাতিল</Pill>}
@@ -88,15 +96,15 @@ export default function ShareNew() {
                       <button type="button" onClick={() => answerRequest(r.id, 'declined')} className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-line font-bold">
                         <X size={16} aria-hidden="true" /> না
                       </button>
-                      <button type="button" disabled={left <= 0} onClick={() => { answerRequest(r.id, 'accepted'); success() }} className="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-[14px] bg-lime font-bold text-ink disabled:opacity-40">
-                        <Check size={16} aria-hidden="true" /> {left <= 0 ? 'সিট নেই' : `${taka(r.offer)}-এ রাজি`}
+                      <button type="button" disabled={left < r.seats} onClick={() => { startHostChat(r, post); nav(`/share/chat/host/${r.id}`) }} className="flex h-11 flex-[2] items-center justify-center gap-1.5 rounded-[14px] bg-lime font-bold text-ink disabled:opacity-40">
+                        <MessageCircle size={16} aria-hidden="true" /> {left < r.seats ? 'সিট নেই' : 'চ্যাটে কথা বলুন'}
                       </button>
                     </div>
                   )}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-mu">ডেমো: জয়েনের অনুরোধগুলো নমুনা। জয়েনকারী ক্যাশ দেবে।</p>
+            <p className="mt-2 text-xs text-mu">ডেমো: অনুরোধ নমুনা। চ্যাটে দরদাম করে কনফার্ম করলে সিট পাকা হবে। ভাড়া ক্যাশে।</p>
           </section>
 
           <button type="button" onClick={closePost} className="h-12 rounded-[15px] border-[1.5px] border-line font-bold text-mu">পোস্ট বন্ধ করুন</button>
@@ -140,6 +148,18 @@ export default function ShareNew() {
           </div>
         </fieldset>
 
+        <section className="rounded-3xl bg-surf p-4" aria-label="নারী সহযাত্রী">
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p id="wo-label" className="text-sm font-semibold">শুধু নারী সহযাত্রী</p>
+              <p className="text-xs text-mu">{canWomenOnly ? 'শুধু নারী যাত্রীরা রিকোয়েস্ট পাঠাতে পারবে' : 'শুধু নারী হোস্ট এটা চালু করতে পারেন'}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={womenOnly && canWomenOnly} aria-labelledby="wo-label" disabled={!canWomenOnly} onClick={() => setWomenOnly((v) => !v)} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-40 ${womenOnly && canWomenOnly ? 'bg-[#F2B8F5]' : 'bg-bg'}`}>
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-all ${womenOnly && canWomenOnly ? 'left-7' : 'left-1'}`} />
+            </button>
+          </div>
+        </section>
+
         <section className="rounded-3xl bg-surf p-4" aria-label="সিটের ভাড়া">
           <label htmlFor="seat-price" className="text-sm font-semibold">প্রতি সিটের শুরুর ভাড়া</label>
           <div className="mt-2 flex items-center gap-1 rounded-[18px] border-[1.5px] border-lime bg-bg px-3.5 py-2 text-xl font-bold">
@@ -165,10 +185,12 @@ export default function ShareNew() {
           </section>
         )}
 
+        <DemoGender />
+
         <div className="sticky bottom-0 -mx-5 bg-gradient-to-t from-bg via-bg to-transparent px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-4">
           <PrimaryButton
             disabled={!priceValid}
-            onClick={() => { publishPost({ seats, price: priceNum, pickup: route.from, departAt: trip.departAt }); success() }}
+            onClick={() => { publishPost({ seats, price: priceNum, pickup: route.from, departAt: trip.departAt, womenOnly: womenOnly && canWomenOnly }); success() }}
           >
             সিট পোস্ট করুন
           </PrimaryButton>

@@ -47,6 +47,8 @@ export interface SeatSharePost {
   seats: 1 | 2
   /** হোস্টের লেখা শুরুর ভাড়া, চূড়ান্ত নয় */
   askingPrice: number
+  /** শুধু নারী সহযাত্রী: হোস্ট নারী হলেই পোস্ট করা যায়, শুধু নারী যাত্রী রিকোয়েস্ট পাঠাতে পারে */
+  womenOnly?: boolean
 }
 
 export interface ReturnPost {

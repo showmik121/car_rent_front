@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { confirmBooking, getDriver, requestBookingQuote } from '../api'
 import { TimeSheet } from '../components/TimeSheet'
+import { Bubble, Typing } from '../components/ChatParts'
 import { Avatar, Loading } from '../components/ui'
 import { VEHICLES } from '../data/vehicles'
 import { beginChat, confirmThread, noteChange, offersOf, sendOffer, sendText, useThread } from '../lib/chat'
-import type { Msg, OfferMsg } from '../lib/chat'
 import { bn, taka } from '../lib/format'
 import { success } from '../lib/haptics'
 import { useRoute } from '../lib/route'
@@ -242,50 +242,5 @@ function TripCard({ from, to, when, back, passengers, maxSeats, locked, onPassen
         </div>
       </div>
     </section>
-  )
-}
-
-function Bubble({ m, latestOfferId, confirmed }: { m: Msg; latestOfferId: number | undefined; confirmed: boolean }) {
-  if (m.kind === 'system') {
-    return <p className="my-1 self-center rounded-full bg-surf px-3 py-1 text-center text-xs text-mu">{m.text}</p>
-  }
-  const mine = m.from === 'me'
-  const side = mine ? 'self-end items-end' : 'self-start items-start'
-  return (
-    <div className={`flex max-w-[82%] flex-col ${side}`}>
-      {m.kind === 'text' ? (
-        <p className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 ${mine ? 'rounded-br-md bg-lime text-ink' : 'rounded-bl-md bg-surf'}`}>{m.text}</p>
-      ) : (
-        <OfferCard m={m} mine={mine} current={m.id === latestOfferId} confirmed={confirmed} />
-      )}
-      <span className="mt-0.5 px-1 text-[11px] text-mu">{timeLabel(m.at)}</span>
-    </div>
-  )
-}
-
-function OfferCard({ m, mine, current, confirmed }: { m: OfferMsg; mine: boolean; current: boolean; confirmed: boolean }) {
-  const status = !current
-    ? { text: 'পুরনো প্রস্তাব', cls: 'text-mu' }
-    : confirmed
-      ? { text: 'কনফার্মড', cls: 'text-ok' }
-      : m.agreed
-        ? { text: mine ? 'ড্রাইভার রাজি' : 'কনফার্ম করলেই বুকিং হবে', cls: 'text-ok' }
-        : { text: 'ড্রাইভারের উত্তরের অপেক্ষা…', cls: 'text-mu' }
-  return (
-    <div className={`min-w-[190px] rounded-2xl border px-4 py-3 ${mine ? 'rounded-br-md border-lime/60 bg-[#2A3012]' : 'rounded-bl-md border-line bg-surf2'} ${current ? '' : 'opacity-60'}`}>
-      <p className="text-xs text-mu">{mine ? 'আপনার প্রস্তাব' : 'ড্রাইভারের ভাড়া'}</p>
-      <p className="text-2xl font-bold leading-tight text-lime">{taka(m.amount)}</p>
-      <p className={`mt-0.5 text-[13px] font-semibold ${status.cls}`}>{status.text}</p>
-    </div>
-  )
-}
-
-function Typing() {
-  return (
-    <div className="flex w-14 items-center justify-center gap-1 self-start rounded-2xl rounded-bl-md bg-surf px-3 py-3.5" role="status" aria-label="ড্রাইভার লিখছেন">
-      {[0, 1, 2].map((i) => (
-        <span key={i} className="h-2 w-2 animate-pulse rounded-full bg-mu" style={{ animationDelay: `${i * 0.18}s` }} />
-      ))}
-    </div>
   )
 }

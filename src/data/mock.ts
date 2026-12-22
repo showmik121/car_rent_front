@@ -19,7 +19,8 @@ export const PRIVATE_FARES: Record<string, number> = {
 export const SHARE_POSTS: SeatSharePost[] = [
   { id: 's1', hostName: 'সুমি আপা', hostInitial: 'সু', departAt: 'আজ দুপুর ২:৩০', pickup: 'কাপাসিয়া বাজার', seats: 2, askingPrice: 800 },
   { id: 's2', hostName: 'রফিক ভাই', hostInitial: 'র', departAt: 'আজ বিকাল ৩:০০', pickup: 'বাসস্ট্যান্ড', seats: 1, askingPrice: 1000 },
-  { id: 's3', hostName: 'নাজমা আপা', hostInitial: 'ন', departAt: 'কাল সকাল ৮:০০', pickup: 'কাপাসিয়া বাজার', seats: 2, askingPrice: 850 },
+  { id: 's3', hostName: 'নাজমা আপা', hostInitial: 'ন', departAt: 'কাল সকাল ৮:০০', pickup: 'কাপাসিয়া বাজার', seats: 2, askingPrice: 850, womenOnly: true },
+  { id: 's4', hostName: 'শিউলি আপা', hostInitial: 'শি', departAt: 'আজ বিকাল ৪:৩০', pickup: 'কাপাসিয়া বাজার', seats: 1, askingPrice: 900, womenOnly: true },
 ]
 
 const now = Date.now()

@@ -44,6 +44,7 @@ export function confirmBooking(input: BookingInput): Promise<{ tripId: string }>
 }
 
 export const listSharePosts = () => delay(SHARE_POSTS)
+export const getSharePost = (id: string) => delay(SHARE_POSTS.find((p) => p.id === id))
 export const listReturnPosts = () => delay(RETURN_POSTS.filter((p) => p.expiresAt > Date.now()))
 export const getMyTrip = () => delay(MY_TRIP)
 export const listDriverBookings = () => delay(DRIVER_BOOKINGS)
