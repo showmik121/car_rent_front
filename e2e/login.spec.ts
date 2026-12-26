@@ -37,6 +37,9 @@ test('যাত্রী: নম্বর, কোড, হোম পেজ; ল�
   await page.reload()
   await expect(page).toHaveURL(/\/$/)
 
+  await page.getByRole('link', { name: 'প্রোফাইল' }).first().click()
+  await expect(page).toHaveURL(/\/profile$/)
+  await expect(page.getByText('০১৭১২-৩৪৫৬৭৮').first()).toBeVisible()
   await page.getByRole('button', { name: 'লগআউট' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -50,4 +53,20 @@ test('ড্রাইভার হিসেবে লগইন করলে ড�
   await expect(page.getByText('WhatsApp-এ ৪ সংখ্যার কোড')).toBeVisible()
   await page.getByLabel('৪ সংখ্যার কোড').fill('1234')
   await expect(page).toHaveURL(/\/driver$/, { timeout: 5000 })
+})
+
+test('যাত্রী ড্রাইভারের পেজে ঢুকতে পারে না', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('garitrip-session', JSON.stringify({ phone: '01712345678', role: 'passenger' })))
+  await page.goto('/driver/community')
+  await expect(page).toHaveURL(/localhost:\d+\/$/)
+  await expect(page.getByRole('link', { name: 'ড্রাইভার হিসেবে দেখুন' })).toHaveCount(0)
+})
+
+test('ড্রাইভার যাত্রীর পেজে ঢুকতে পারে না, প্রোফাইল থেকে লগআউট করে', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('garitrip-session', JSON.stringify({ phone: '01712345678', role: 'driver' })))
+  await page.goto('/trip')
+  await expect(page).toHaveURL(/\/driver$/)
+  await page.goto('/driver/profile')
+  await page.getByRole('button', { name: 'লগআউট' }).click()
+  await expect(page).toHaveURL(/\/login$/)
 })

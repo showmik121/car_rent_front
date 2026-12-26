@@ -3,6 +3,9 @@ import { useSyncExternalStore } from 'react'
 export type Role = 'passenger' | 'driver'
 export type Session = { phone: string; role: Role }
 
+/** ভূমিকা অনুযায়ী হোম পেজ */
+export const homeOf = (role: Role) => (role === 'driver' ? '/driver' : '/')
+
 const KEY = 'garitrip-session'
 // ডেমো: আসল অ্যাপে সার্ভার OTP পাঠাবে ও যাচাই করবে। এখন যেকোনো ঠিক নম্বর চলে, কোড ১২৩৪।
 export const DEMO_CODE = '1234'

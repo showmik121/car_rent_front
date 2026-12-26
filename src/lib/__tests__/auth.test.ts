@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { digitsOnly, getSession, login, logout, normalizePhone, prettyPhone } from '../auth'
+import { digitsOnly, getSession, homeOf, login, logout, normalizePhone, prettyPhone } from '../auth'
 
 describe('মোবাইল নম্বর', () => {
   it('ঠিক নম্বর মানে ০১ + ৩-৯ + ৮ অঙ্ক', () => {
@@ -23,6 +23,7 @@ describe('মোবাইল নম্বর', () => {
 })
 
 describe('সেশন', () => {
+  it('ভূমিকা অনুযায়ী হোম', () => { expect(homeOf('driver')).toBe('/driver'); expect(homeOf('passenger')).toBe('/') })
   it('লগইন ও লগআউট', () => {
     expect(getSession()).toBeNull()
     login('01712345678', 'driver')

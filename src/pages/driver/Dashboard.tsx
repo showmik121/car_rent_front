@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { getDriverStats, listDriverBookings } from '../../api'
-import { LogoutButton } from '../../components/LogoutButton'
 import { DriverBell } from '../../components/DriverNotify'
 import { Avatar } from '../../components/ui'
 import { bn, taka } from '../../lib/format'
@@ -20,14 +20,13 @@ export default function DriverDashboard() {
   return (
     <>
       <header className="flex items-center gap-3 px-5 pb-2.5 pt-4">
-        <Avatar initial="ক" size={48} accent />
+        <Link to="/driver/profile" aria-label="প্রোফাইল"><Avatar initial="ক" size={48} accent /></Link>
         <div className="flex-1">
           <h1 className="text-xl font-bold leading-tight">করিম ভাই</h1>
           <p className="text-[13px] text-mu">Toyota HiAce · ড্রাইভার</p>
         </div>
         <DriverBell />
-        <LogoutButton className="h-11 w-11 rounded-2xl bg-surf lg:hidden" />
-        <span className={`hidden text-[13px] font-bold sm:inline ${online ? 'text-ok' : 'text-mu'}`}>{online ? 'অনলাইন' : 'অফলাইন'}</span>
+        <span className={`text-[13px] font-bold ${online ? 'text-ok' : 'text-mu'}`}>{online ? 'অনলাইন' : 'অফলাইন'}</span>
         <button
           type="button"
           role="switch"
