@@ -1,18 +1,13 @@
-import { ArrowLeft, MessageCircle, MessageSquareText, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { CODE_LENGTH, DEMO_CODE, RESEND_SECONDS, digitsOnly, login, normalizePhone, prettyPhone, useSession } from '../lib/auth'
 import type { Role } from '../lib/auth'
 import { bn } from '../lib/format'
 
-type Via = 'sms' | 'whatsapp'
 const ROLES: { key: Role; label: string; hint: string }[] = [
   { key: 'passenger', label: 'যাত্রী', hint: 'গাড়ি বুক ও সিট শেয়ার' },
   { key: 'driver', label: 'ড্রাইভার', hint: 'বুকিং ও কমিউনিটি' },
-]
-const VIA: { key: Via; label: string; icon: typeof MessageSquareText }[] = [
-  { key: 'sms', label: 'SMS', icon: MessageSquareText },
-  { key: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
 ]
 
 export default function Login() {
@@ -21,7 +16,6 @@ export default function Login() {
   const from = (useLocation().state as { from?: string } | null)?.from
   const [step, setStep] = useState<'phone' | 'code'>('phone')
   const [role, setRole] = useState<Role>('passenger')
-  const [via, setVia] = useState<Via>('sms')
   const [phone, setPhone] = useState('')
   const [verifiedPhone, setVerifiedPhone] = useState('')
 
@@ -35,12 +29,12 @@ export default function Login() {
         <img src="/logo.png" alt="GariTrip" className="h-9 w-auto self-start" />
         {step === 'phone' ? (
           <PhoneStep
-            role={role} setRole={setRole} via={via} setVia={setVia} phone={phone} setPhone={setPhone}
+            role={role} setRole={setRole} phone={phone} setPhone={setPhone}
             onNext={(p) => { setVerifiedPhone(p); setStep('code') }}
           />
         ) : (
           <CodeStep
-            phone={verifiedPhone} via={via}
+            phone={verifiedPhone}
             onBack={() => setStep('phone')}
             onDone={() => { login(verifiedPhone, role); nav(home(role), { replace: true }) }}
           />
@@ -50,8 +44,8 @@ export default function Login() {
   )
 }
 
-function PhoneStep({ role, setRole, via, setVia, phone, setPhone, onNext }: {
-  role: Role; setRole: (r: Role) => void; via: Via; setVia: (v: Via) => void; phone: string; setPhone: (p: string) => void; onNext: (normalized: string) => void
+function PhoneStep({ role, setRole, phone, setPhone, onNext }: {
+  role: Role; setRole: (r: Role) => void; phone: string; setPhone: (p: string) => void; onNext: (normalized: string) => void
 }) {
   const [touched, setTouched] = useState(false)
   const valid = normalizePhone(phone)
@@ -104,17 +98,6 @@ function PhoneStep({ role, setRole, via, setVia, phone, setPhone, onNext }: {
         {showError && <p id="phone-error" role="alert" className="mt-2 text-sm text-[#FF8A80]">সঠিক ১১ অঙ্কের মোবাইল নম্বর দিন, যেমন ০১৭১২৩৪৫৬৭৮।</p>}
       </div>
 
-      <fieldset className="mt-6">
-        <legend className="mb-2 text-sm font-semibold text-[#C9C8C2]">কোড কোথায় পাবেন?</legend>
-        <div className="flex gap-2.5">
-          {VIA.map(({ key, label, icon: Icon }) => (
-            <label key={key} className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold ${via === key ? 'bg-white text-ink' : 'bg-surf text-white'}`}>
-              <input type="radio" name="via" value={key} checked={via === key} onChange={() => setVia(key)} className="sr-only" />
-              <Icon size={17} aria-hidden="true" /> {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
 
       <div className="mt-auto pt-10">
         <button type="submit" className="h-14 w-full rounded-2xl bg-lime text-[17px] font-bold text-ink">কোড পাঠান</button>
@@ -122,13 +105,13 @@ function PhoneStep({ role, setRole, via, setVia, phone, setPhone, onNext }: {
           <ShieldCheck size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           আপনার নম্বর শুধু যাচাইয়ের জন্য। ট্রিপ কনফার্ম না হলে অন্য কাউকে দেখানো হয় না।
         </p>
-        <p className="mt-2 rounded-xl border border-dashed border-line px-3 py-2 text-[11px] text-mu">ডেমো: এখনো আসল SMS বা WhatsApp যায় না। যেকোনো ঠিক নম্বর চলবে, কোড {bn(DEMO_CODE)}।</p>
+        <p className="mt-2 rounded-xl border border-dashed border-line px-3 py-2 text-[11px] text-mu">ডেমো: এখনো আসল SMS যায় না। যেকোনো ঠিক নম্বর চলবে, কোড {bn(DEMO_CODE)}।</p>
       </div>
     </form>
   )
 }
 
-function CodeStep({ phone, via, onBack, onDone }: { phone: string; via: Via; onBack: () => void; onDone: () => void }) {
+function CodeStep({ phone, onBack, onDone }: { phone: string; onBack: () => void; onDone: () => void }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -157,7 +140,7 @@ function CodeStep({ phone, via, onBack, onDone }: { phone: string; via: Via; onB
       </button>
       <h1 className="mt-6 text-[28px] font-bold leading-tight">কোড দিন</h1>
       <p className="mt-1.5 text-mu">
-        <b className="text-white">{prettyPhone(phone)}</b> নম্বরে {via === 'sms' ? 'SMS' : 'WhatsApp'}-এ {bn(CODE_LENGTH)} সংখ্যার কোড পাঠানো হয়েছে।
+        <b className="text-white">{prettyPhone(phone)}</b> নম্বরে SMS-এ {bn(CODE_LENGTH)} সংখ্যার কোড পাঠানো হয়েছে।
       </p>
 
       <div className="relative mt-8">
