@@ -20,7 +20,9 @@ export default function DriverCommunity() {
 
   return (
     <>
-      <PageHeader title="ড্রাইভার কমিউনিটি" sub="নিজেদের মধ্যে ট্রিপ লেনদেন ও কথা" back={false} right={<DriverBell />} />
+      <div className="lg:mx-auto lg:max-w-2xl">
+        <PageHeader title="ড্রাইভার কমিউনিটি" sub="নিজেদের মধ্যে ট্রিপ লেনদেন ও কথা" back={false} right={<DriverBell />} />
+      </div>
       <main className="flex flex-col gap-3.5 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
         <section aria-label="পাওনা-দেনার খাতা" className="rounded-3xl bg-surf2 px-[18px] py-4">
           <p className="text-[13px] text-[#BDBCB6]">হস্তান্তরের খাতা</p>

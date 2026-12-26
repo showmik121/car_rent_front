@@ -28,7 +28,9 @@ export default function DriverCommunityPost() {
 
   return (
     <>
-      <PageHeader title={postTitle(h)} sub={mine ? 'আপনার পোস্ট' : `${h.poster} পোস্ট করেছেন`} />
+      <div className="lg:mx-auto lg:max-w-2xl">
+        <PageHeader title={postTitle(h)} sub={mine ? 'আপনার পোস্ট' : `${h.poster} পোস্ট করেছেন`} />
+      </div>
       <main className="flex flex-col gap-3.5 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
         <section aria-label="পোস্টের তথ্য" className={`rounded-3xl p-3.5 ${confirmed ? 'bg-[#232325] text-[#B5B5B0]' : 'bg-surf'}`}>
           <div className="flex items-center gap-2.5">
