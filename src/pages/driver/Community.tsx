@@ -13,7 +13,22 @@ type Filter = 'all' | 'open' | 'mine'
 
 export default function DriverCommunity() {
   const list = useHandoffs()
+  const [form, setForm] = useState(false)
   useEffect(() => { markNotifsRead() }, [])
+
+  // পোস্ট বানানোর সময় আলাদা পরিষ্কার পেজ: ফিড, ফিল্টার কিছুই থাকে না
+  if (form) {
+    return (
+      <>
+        <div className="lg:mx-auto lg:max-w-2xl">
+          <PageHeader title="নতুন পোস্ট" sub="যাত্রী সহযোগিতা" onBack={() => setForm(false)} />
+        </div>
+        <main className="px-5 pb-8 lg:mx-auto lg:max-w-2xl">
+          <PostForm onDone={() => setForm(false)} />
+        </main>
+      </>
+    )
+  }
 
   return (
     <>
@@ -21,14 +36,13 @@ export default function DriverCommunity() {
         <PageHeader title="কমিউনিটি" sub="যাত্রী সহযোগিতার বোর্ড" back={false} right={<DriverBell />} />
       </div>
       <main className="flex flex-col gap-4 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
-        <Board list={list} />
+        <Board list={list} onNew={() => setForm(true)} />
       </main>
     </>
   )
 }
 
-function Board({ list }: { list: Handoff[] }) {
-  const [form, setForm] = useState(false)
+function Board({ list, onNew }: { list: Handoff[]; onNew: () => void }) {
   const [filter, setFilter] = useState<Filter>('all')
   const counts = { all: list.length, open: list.filter((h) => h.status === 'open').length, mine: list.filter((h) => h.poster === ME).length }
   const shown = list.filter((h) => filter === 'all' || (filter === 'open' ? h.status === 'open' : h.poster === ME))
@@ -36,13 +50,9 @@ function Board({ list }: { list: Handoff[] }) {
 
   return (
     <>
-      {!form ? (
-        <button type="button" onClick={() => setForm(true)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-lime text-base font-bold text-ink">
-          <Plus size={19} aria-hidden="true" /> যাত্রী শেয়ার করুন
-        </button>
-      ) : (
-        <PostForm onDone={() => { setForm(false); setFilter('all') }} />
-      )}
+      <button type="button" onClick={onNew} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-lime text-base font-bold text-ink">
+        <Plus size={19} aria-hidden="true" /> যাত্রী শেয়ার করুন
+      </button>
 
       <div role="group" aria-label="পোস্ট ফিল্টার" className="-mx-5 flex gap-2 overflow-x-auto px-5">
         {FILTERS.map(([key, label]) => (
@@ -78,31 +88,28 @@ function PostForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-3xl bg-surf p-4"
+      className="flex flex-col gap-4"
       onSubmit={(e) => { e.preventDefault(); if (!valid) return; postHandoff({ route: 'কাপাসিয়া → ঢাকা', when: when.trim(), passengers, vehicle, fare: fareNum, sharePct: pct }); success(); onDone() }}
     >
-      <div>
-        <h2 className="text-[17px] font-bold">যাত্রী সহযোগিতা পোস্ট</h2>
-        <p className="mt-0.5 text-[13px] text-mu">আপনার যাত্রী অন্য ড্রাইভারের সঙ্গে ভাগ করুন। দুজনেরই লাভ।</p>
-      </div>
+      <p className="text-[13px] text-mu">আপনার যাত্রী অন্য ড্রাইভারের সঙ্গে ভাগ করুন। দুজনেরই লাভ।</p>
       <div className="text-sm">
         <label htmlFor="when" className="text-mu">কখন যাচ্ছে</label>
         <div role="group" aria-label="দ্রুত সময় বাছুন" className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
-          {WHENS.map((w) => <Chip key={w} onCard active={when === w} onClick={() => setWhen(w)}>{w}</Chip>)}
+          {WHENS.map((w) => <Chip key={w} active={when === w} onClick={() => setWhen(w)}>{w}</Chip>)}
         </div>
-        <input id="when" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1.5 h-11 w-full rounded-[14px] bg-bg px-3.5 outline-none" />
+        <input id="when" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1.5 h-11 w-full rounded-[14px] bg-surf px-3.5 outline-none" />
       </div>
-      <div className="flex items-center gap-2.5 rounded-[14px] bg-bg py-1.5 pl-3.5 pr-1.5">
+      <div className="flex items-center gap-2.5 rounded-[14px] bg-surf py-1.5 pl-3.5 pr-1.5">
         <span className="flex-1 text-sm"><span className="text-mu">যাত্রী</span> <b>{bn(passengers)} জন</b></span>
         <button type="button" aria-label="যাত্রী কমান" disabled={passengers <= 1} onClick={() => setPassengers((n) => n - 1)} className="flex h-10 w-10 items-center justify-center rounded-xl bg-surf disabled:opacity-40"><Minus size={16} /></button>
         <button type="button" aria-label="যাত্রী বাড়ান" disabled={passengers >= 8} onClick={() => setPassengers((n) => n + 1)} className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-ink disabled:opacity-40"><Plus size={16} /></button>
       </div>
       <div role="group" aria-label="কেমন গাড়ি লাগবে" className="flex flex-wrap gap-2">
-        {VEHICLES.map((v) => <Chip key={v} onCard active={vehicle === v} onClick={() => setVehicle(v)}>{v}</Chip>)}
+        {VEHICLES.map((v) => <Chip key={v} active={vehicle === v} onClick={() => setVehicle(v)}>{v}</Chip>)}
       </div>
       <label className="text-sm">
         <span className="text-mu">যাত্রীর সঙ্গে ঠিক হওয়া মোট ভাড়া</span>
-        <div className="mt-1 flex items-center gap-1 rounded-[14px] border-[1.5px] border-lime bg-bg px-3.5 py-2 text-lg font-bold">
+        <div className="mt-1 flex items-center gap-1 rounded-[14px] border-[1.5px] border-lime bg-surf px-3.5 py-2 text-lg font-bold">
           <span aria-hidden="true">৳</span>
           <input inputMode="numeric" autoComplete="off" maxLength={5} value={fare} onChange={(e) => setFare(e.target.value)} className="w-full bg-transparent outline-none" />
         </div>
@@ -110,11 +117,11 @@ function PostForm({ onDone }: { onDone: () => void }) {
       <fieldset>
         <legend className="text-sm text-mu">সহযোগিতার জন্য আপনার ভাগ</legend>
         <div className="mt-1.5 flex gap-2">
-          {SHARES.map((s) => <Chip key={s} onCard active={pct === s} onClick={() => setPct(s)}>{bn(s)}%</Chip>)}
+          {SHARES.map((s) => <Chip key={s} active={pct === s} onClick={() => setPct(s)}>{bn(s)}%</Chip>)}
         </div>
       </fieldset>
       {valid && (
-        <p aria-live="polite" className="rounded-2xl bg-bg p-3 text-sm">
+        <p aria-live="polite" className="rounded-2xl bg-surf p-3 text-sm">
           আপনি পাবেন <b className="text-lime">{taka(giver)}</b>, যিনি ট্রিপ চালাবেন পাবেন <b>{taka(taker)}</b>।
         </p>
       )}

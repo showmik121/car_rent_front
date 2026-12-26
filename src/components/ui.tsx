@@ -73,12 +73,12 @@ export function IconButton({ label, children, onClick }: { label: string; childr
   )
 }
 
-export function PageHeader({ title, sub, back = true, right }: { title: string; sub?: string; back?: boolean; right?: ReactNode }) {
+export function PageHeader({ title, sub, back = true, right, onBack }: { title: string; sub?: string; back?: boolean; right?: ReactNode; onBack?: () => void }) {
   const nav = useNavigate()
   return (
     <header className="flex items-center gap-3 px-5 pb-2.5 pt-4">
       {back && (
-        <IconButton label="পেছনে" onClick={() => nav(-1)}>
+        <IconButton label="পেছনে" onClick={() => (onBack ? onBack() : nav(-1))}>
           <ChevronLeft size={22} />
         </IconButton>
       )}

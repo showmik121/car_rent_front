@@ -10,7 +10,10 @@ test.beforeEach(async ({ page }) => {
 test('নিজের পোস্ট: নোটিফিকেশন, "আমি যাচ্ছি" রিকোয়েস্ট, নিন, কনফার্ম হয়ে বক্স লক', async ({ page }) => {
   await page.goto('/driver/community')
   await page.getByRole('button', { name: 'যাত্রী শেয়ার করুন' }).click()
+  // ফর্ম খোলা অবস্থায় ফিড ও ফিল্টার দেখা যায় না
+  await expect(page.getByRole('group', { name: 'পোস্ট ফিল্টার' })).toHaveCount(0)
   await page.getByRole('button', { name: 'পোস্ট করুন' }).click()
+  await expect(page.getByRole('group', { name: 'পোস্ট ফিল্টার' })).toBeVisible()
 
   await page.locator('a:has-text("আপনার পোস্ট")').first().click()
   await expect(page.getByText('জন ড্রাইভারকে নোটিফিকেশন গেছে')).toBeVisible()
