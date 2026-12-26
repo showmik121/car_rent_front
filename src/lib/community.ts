@@ -66,6 +66,8 @@ const emit = () => listeners.forEach((l) => l())
 const sub = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb) } }
 
 export const useMessages = () => useSyncExternalStore(sub, () => messages)
+/** হুক ছাড়া বর্তমান তালিকা (টেস্টের জন্য) */
+export const getHandoff = (id: number): Handoff | undefined => handoffs.find((h) => h.id === id)
 export const useHandoffs = () => useSyncExternalStore(sub, () => handoffs)
 export const useNotifs = () => useSyncExternalStore(sub, () => notifs)
 export const useHandoff = (id: number): Handoff | undefined => useSyncExternalStore(sub, () => handoffs.find((h) => h.id === id))
