@@ -18,7 +18,7 @@ export default function DriverCommunity() {
   return (
     <>
       <div className="lg:mx-auto lg:max-w-2xl">
-        <PageHeader title="কমিউনিটি" sub="ট্রিপ হস্তান্তরের বোর্ড" back={false} right={<DriverBell />} />
+        <PageHeader title="কমিউনিটি" sub="যাত্রী সহযোগিতার বোর্ড" back={false} right={<DriverBell />} />
       </div>
       <main className="flex flex-col gap-4 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
         <Board list={list} />
@@ -38,7 +38,7 @@ function Board({ list }: { list: Handoff[] }) {
     <>
       {!form ? (
         <button type="button" onClick={() => setForm(true)} className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-lime text-base font-bold text-ink">
-          <Plus size={19} aria-hidden="true" /> যাত্রী দিতে চাই
+          <Plus size={19} aria-hidden="true" /> যাত্রী শেয়ার করুন
         </button>
       ) : (
         <PostForm onDone={() => { setForm(false); setFilter('all') }} />
@@ -81,7 +81,10 @@ function PostForm({ onDone }: { onDone: () => void }) {
       className="flex flex-col gap-3 rounded-3xl bg-surf p-4"
       onSubmit={(e) => { e.preventDefault(); if (!valid) return; postHandoff({ route: 'কাপাসিয়া → ঢাকা', when: when.trim(), passengers, vehicle, fare: fareNum, sharePct: pct }); success(); onDone() }}
     >
-      <h2 className="text-[17px] font-bold">যাত্রী হস্তান্তরের পোস্ট</h2>
+      <div>
+        <h2 className="text-[17px] font-bold">যাত্রী সহযোগিতা পোস্ট</h2>
+        <p className="mt-0.5 text-[13px] text-mu">আপনার যাত্রী অন্য ড্রাইভারের সঙ্গে ভাগ করুন। দুজনেরই লাভ।</p>
+      </div>
       <div className="text-sm">
         <label htmlFor="when" className="text-mu">কখন যাচ্ছে</label>
         <div role="group" aria-label="দ্রুত সময় বাছুন" className="mt-1.5 flex gap-2 overflow-x-auto pb-1">
@@ -105,7 +108,7 @@ function PostForm({ onDone }: { onDone: () => void }) {
         </div>
       </label>
       <fieldset>
-        <legend className="text-sm text-mu">যাত্রী দেওয়ার জন্য আপনার ভাগ</legend>
+        <legend className="text-sm text-mu">সহযোগিতার জন্য আপনার ভাগ</legend>
         <div className="mt-1.5 flex gap-2">
           {SHARES.map((s) => <Chip key={s} onCard active={pct === s} onClick={() => setPct(s)}>{bn(s)}%</Chip>)}
         </div>

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => { await page.route('**/fonts.g*/**', (r) => 
 
 test('নিজের পোস্ট: নোটিফিকেশন, "আমি যাচ্ছি" রিকোয়েস্ট, নিন, কনফার্ম হয়ে বক্স লক', async ({ page }) => {
   await page.goto('/driver/community')
-  await page.getByRole('button', { name: 'যাত্রী দিতে চাই' }).click()
+  await page.getByRole('button', { name: 'যাত্রী শেয়ার করুন' }).click()
   await page.getByRole('button', { name: 'পোস্ট করুন' }).click()
 
   await page.locator('a:has-text("আপনার পোস্ট")').first().click()
