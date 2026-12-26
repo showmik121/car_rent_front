@@ -1,44 +1,25 @@
-import { ChevronRight, MessageCircle, Minus, Plus, Send, Users } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, MessageCircle, Minus, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { DriverBell } from '../../components/DriverNotify'
 import { SplitGrid, StatusPill } from '../../components/HandoffParts'
 import { Avatar, Chip, PageHeader } from '../../components/ui'
-import { canChat, isConfirmed, ledger, markNotifsRead, ME, postHandoff, postTitle, requestHandoff, sendMessage, splitOf, useHandoffs, useMessages } from '../../lib/community'
+import { canChat, isConfirmed, markNotifsRead, ME, postHandoff, postTitle, requestHandoff, splitOf, useHandoffs } from '../../lib/community'
 import type { Handoff } from '../../lib/community'
 import { bn, taka } from '../../lib/format'
 import { success } from '../../lib/haptics'
-import { timeLabel } from '../../lib/schedule'
-
-type Tab = 'board' | 'chat'
 
 export default function DriverCommunity() {
-  const [tab, setTab] = useState<Tab>('board')
   const list = useHandoffs()
-  const { owedToMe, iOwe } = ledger(list)
   useEffect(() => { markNotifsRead() }, [])
 
   return (
     <>
       <div className="lg:mx-auto lg:max-w-2xl">
-        <PageHeader title="ড্রাইভার কমিউনিটি" sub="নিজেদের মধ্যে ট্রিপ লেনদেন ও কথা" back={false} right={<DriverBell />} />
+        <PageHeader title="ড্রাইভার কমিউনিটি" sub="প্রতিটা পোস্ট একটা বক্স। সবাই দেখতে পারেন" back={false} right={<DriverBell />} />
       </div>
       <main className="flex flex-col gap-3.5 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
-        <section aria-label="পাওনা-দেনার খাতা" className="rounded-3xl bg-surf2 px-[18px] py-4">
-          <p className="text-[13px] text-[#BDBCB6]">হস্তান্তরের খাতা</p>
-          <dl className="mt-1.5 grid grid-cols-2 gap-2">
-            <div><dd className="text-2xl font-bold leading-tight text-lime">{taka(owedToMe)}</dd><dt className="text-xs text-[#BDBCB6]">আমার পাওনা</dt></div>
-            <div><dd className="text-2xl font-bold leading-tight">{taka(iOwe)}</dd><dt className="text-xs text-[#BDBCB6]">আমার দেনা</dt></div>
-          </dl>
-          <p className="mt-2 text-xs text-[#BDBCB6]">সাপ্তাহিক বিলে মিলিয়ে নেওয়া হবে। কারও হাতে ভাগের টাকা সরাসরি দিতে হবে না।</p>
-        </section>
-
-        <div className="flex gap-2" role="group" aria-label="অংশ">
-          <Chip active={tab === 'board'} onClick={() => setTab('board')}>ট্রিপ হস্তান্তর</Chip>
-          <Chip active={tab === 'chat'} onClick={() => setTab('chat')}><Users size={15} aria-hidden="true" /> গ্রুপ চ্যাট</Chip>
-        </div>
-
-        {tab === 'board' ? <Board list={list} /> : <GroupChat />}
+        <Board list={list} />
       </main>
     </>
   )
@@ -46,7 +27,6 @@ export default function DriverCommunity() {
 
 function Board({ list }: { list: Handoff[] }) {
   const [form, setForm] = useState(false)
-  const visible = list.filter((h) => h.status !== 'closed')
   return (
     <>
       {!form ? (
@@ -56,11 +36,10 @@ function Board({ list }: { list: Handoff[] }) {
       ) : (
         <PostForm onDone={() => setForm(false)} />
       )}
-      {visible.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো হস্তান্তর নেই।</p>}
+      {list.length === 0 && <p className="rounded-3xl bg-surf p-6 text-center text-mu">এখন কোনো হস্তান্তর নেই।</p>}
       <ul className="flex flex-col gap-3">
-        {visible.map((h) => <li key={h.id}><HandoffCard h={h} /></li>)}
+        {list.map((h) => <li key={h.id}><HandoffCard h={h} /></li>)}
       </ul>
-      <p className="text-xs text-mu">ডেমো: অন্য ড্রাইভারদের সাড়া নমুনা। পোস্ট করলে সব ড্রাইভারের কাছে নোটিফিকেশন যায়। ট্রিপ কনফার্ম হলে বক্স ধূসর হয়ে বন্ধ হয়, চ্যাট শুধু দেখা যায়। যাত্রীর সম্মতি ছাড়া হস্তান্তর হয় না।</p>
     </>
   )
 }
@@ -158,35 +137,5 @@ function HandoffCard({ h }: { h: Handoff }) {
       )}
       {h.status === 'open' && !mine && !canChat(h) && <p className="mt-1.5 text-center text-xs text-mu">"আমি যাচ্ছি" বললে এই পোস্টের চ্যাটে যোগ দিতে পারবেন।</p>}
     </article>
-  )
-}
-
-function GroupChat() {
-  const msgs = useMessages()
-  const [text, setText] = useState('')
-  const endRef = useRef<HTMLDivElement>(null)
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }) }, [msgs.length])
-
-  return (
-    <section aria-label="গ্রুপ চ্যাট" className="flex flex-col gap-2.5">
-      <p className="rounded-2xl bg-surf px-3.5 py-2.5 text-xs text-mu">এখানে শুধু যাচাই করা ড্রাইভাররা আছেন। যাত্রী দেওয়া-নেওয়া "ট্রিপ হস্তান্তর"-এ করুন, তাহলে ভাগের হিসাব খাতায় লেখা থাকবে, মেসেজে হারাবে না।</p>
-      <div role="log" aria-live="polite" className="flex flex-col gap-2">
-        {msgs.map((m) => {
-          const mine = m.from === ME
-          return (
-            <div key={m.id} className={`flex max-w-[85%] flex-col ${mine ? 'self-end items-end' : 'self-start items-start'}`}>
-              {!mine && <span className="px-1 text-xs font-semibold text-mu">{m.from}</span>}
-              <p className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 ${mine ? 'rounded-br-md bg-lime text-ink' : 'rounded-bl-md bg-surf'}`}>{m.text}</p>
-              <span className="mt-0.5 px-1 text-[11px] text-mu">{timeLabel(m.at)}</span>
-            </div>
-          )
-        })}
-        <div ref={endRef} />
-      </div>
-      <form className="sticky bottom-[88px] flex items-center gap-2 bg-bg py-2 lg:bottom-2" onSubmit={(e) => { e.preventDefault(); const t = text.trim(); if (t) { sendMessage(t); setText('') } }}>
-        <input aria-label="গ্রুপে মেসেজ" autoComplete="off" maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder="গ্রুপে লিখুন" className="h-11 min-w-0 flex-1 rounded-full bg-surf px-4 outline-none placeholder:text-[#6A6A70]" />
-        <button type="submit" aria-label="পাঠান" disabled={!text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime text-ink disabled:opacity-40"><Send size={18} /></button>
-      </form>
-    </section>
   )
 }
