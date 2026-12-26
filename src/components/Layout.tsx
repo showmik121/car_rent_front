@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Clock, Home, List, Users, Wallet } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
+import { NotifToast } from './DriverNotify'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 
 type Item = { to: string; label: string; icon: ComponentType<{ size?: number }> }
@@ -116,6 +117,7 @@ export function PassengerLayout() {
 export function DriverLayout() {
   return (
     <Frame items={DRIVER} driver bottomNav>
+      <NotifToast />
       <Outlet />
     </Frame>
   )

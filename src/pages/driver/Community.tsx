@@ -1,7 +1,10 @@
-import { Check, Minus, Plus, Send, Users } from 'lucide-react'
+import { ChevronRight, MessageCircle, Minus, Plus, Send, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Avatar, Chip, PageHeader, Pill } from '../../components/ui'
-import { acceptRequest, closeHandoff, completeHandoff, declineRequest, ledger, ME, postHandoff, requestHandoff, sendMessage, splitOf, useHandoffs, useMessages } from '../../lib/community'
+import { Link } from 'react-router-dom'
+import { DriverBell } from '../../components/DriverNotify'
+import { SplitGrid, StatusPill } from '../../components/HandoffParts'
+import { Avatar, Chip, PageHeader } from '../../components/ui'
+import { canChat, isConfirmed, ledger, markNotifsRead, ME, postHandoff, postTitle, requestHandoff, sendMessage, splitOf, useHandoffs, useMessages } from '../../lib/community'
 import type { Handoff } from '../../lib/community'
 import { bn, taka } from '../../lib/format'
 import { success } from '../../lib/haptics'
@@ -13,10 +16,11 @@ export default function DriverCommunity() {
   const [tab, setTab] = useState<Tab>('board')
   const list = useHandoffs()
   const { owedToMe, iOwe } = ledger(list)
+  useEffect(() => { markNotifsRead() }, [])
 
   return (
     <>
-      <PageHeader title="ড্রাইভার কমিউনিটি" sub="নিজেদের মধ্যে ট্রিপ লেনদেন ও কথা" back={false} />
+      <PageHeader title="ড্রাইভার কমিউনিটি" sub="নিজেদের মধ্যে ট্রিপ লেনদেন ও কথা" back={false} right={<DriverBell />} />
       <main className="flex flex-col gap-3.5 px-5 pb-8 lg:mx-auto lg:max-w-2xl">
         <section aria-label="পাওনা-দেনার খাতা" className="rounded-3xl bg-surf2 px-[18px] py-4">
           <p className="text-[13px] text-[#BDBCB6]">হস্তান্তরের খাতা</p>
@@ -54,7 +58,7 @@ function Board({ list }: { list: Handoff[] }) {
       <ul className="flex flex-col gap-3">
         {visible.map((h) => <li key={h.id}><HandoffCard h={h} /></li>)}
       </ul>
-      <p className="text-xs text-mu">ডেমো: অন্য ড্রাইভারদের সাড়া নমুনা। হস্তান্তরের আগে আসল যাত্রীর সম্মতি লাগে, যাত্রী না চাইলে ফ্রি ক্যান্সেল।</p>
+      <p className="text-xs text-mu">ডেমো: অন্য ড্রাইভারদের সাড়া নমুনা। পোস্ট করলে সব ড্রাইভারের কাছে নোটিফিকেশন যায়। ট্রিপ কনফার্ম হলে বক্স ধূসর হয়ে বন্ধ হয়, চ্যাট শুধু দেখা যায়। যাত্রীর সম্মতি ছাড়া হস্তান্তর হয় না।</p>
     </>
   )
 }
@@ -116,72 +120,41 @@ function PostForm({ onDone }: { onDone: () => void }) {
   )
 }
 
+/** তালিকার বক্স: সারাংশ, "আমি যাচ্ছি" বোতাম আর পোস্টের নিজস্ব চ্যাটে যাওয়ার লিংক */
 function HandoffCard({ h }: { h: Handoff }) {
   const mine = h.poster === ME
-  const { giver, taker } = splitOf(h.fare, h.sharePct)
+  const confirmed = isConfirmed(h)
   const requested = h.requests.some((r) => r.by === ME)
-  const myTrip = h.takenBy === ME
+  const { taker } = splitOf(h.fare, h.sharePct)
+  const newReqs = h.requests.filter((r) => r.status === 'new').length
+  const msgCount = h.msgs.filter((m) => !m.system).length
 
   return (
-    <article className={`rounded-3xl bg-surf p-3.5 ${mine ? 'border-[1.5px] border-lime' : ''}`}>
-      <div className="flex items-center gap-2.5">
-        <Avatar initial={mine ? 'ক' : h.poster.slice(0, 1)} accent={mine} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-bold leading-tight">{mine ? 'আপনার পোস্ট' : h.poster}</h3>
-          <p className="text-xs text-mu">{h.route} · {h.when}</p>
+    <article className={`rounded-3xl p-3.5 ${confirmed ? 'bg-[#232325] text-[#B5B5B0]' : 'bg-surf'} ${mine && !confirmed ? 'border-[1.5px] border-lime' : ''}`}>
+      <Link to={`/driver/community/${h.id}`} className="block" aria-label={`${postTitle(h)} খুলুন`}>
+        <div className="flex items-center gap-2.5">
+          <Avatar initial={mine ? 'ক' : h.poster.slice(0, 1)} accent={mine && !confirmed} />
+          <div className="min-w-0 flex-1">
+            <h3 className={`font-bold leading-tight ${confirmed ? '' : 'text-white'}`}>{postTitle(h)}</h3>
+            <p className="text-xs text-mu">{mine ? 'আপনার পোস্ট' : h.poster} · {bn(h.passengers)} জন · {h.vehicle}</p>
+          </div>
+          <StatusPill h={h} />
         </div>
-        {h.status === 'open' && <Pill tone="lime">খোলা</Pill>}
-        {h.status === 'taken' && <Pill tone="plain">ঠিক হয়েছে</Pill>}
-        {h.status === 'done' && <Pill>সম্পন্ন</Pill>}
-      </div>
-
-      <p className="mt-2 text-sm text-mu">{bn(h.passengers)} জন যাত্রী · {h.vehicle}</p>
-      <div className="mt-2 grid grid-cols-3 gap-2 rounded-2xl bg-bg p-3 text-center">
-        <div><p className="text-xs text-mu">মোট ভাড়া</p><p className="font-bold">{taka(h.fare)}</p></div>
-        <div><p className="text-xs text-mu">যাত্রী-দাতা ({bn(h.sharePct)}%)</p><p className="font-bold text-lime">{taka(giver)}</p></div>
-        <div><p className="text-xs text-mu">চালক পান</p><p className="font-bold">{taka(taker)}</p></div>
-      </div>
+        <div className="mt-2.5"><SplitGrid h={h} muted={confirmed} /></div>
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-mu">
+          <MessageCircle size={14} aria-hidden="true" />
+          {confirmed ? `কনফার্মড · ${h.takenBy ?? ''} যাচ্ছেন, চ্যাট বন্ধ` : `${bn(msgCount)}টা মেসেজ · ${bn(h.requests.length)} জন যাচ্ছি বলেছেন`}
+          {mine && newReqs > 0 && !confirmed && <span className="rounded-full bg-lime px-2 py-0.5 font-bold text-ink">{bn(newReqs)} নতুন</span>}
+          <ChevronRight size={16} className="ml-auto" aria-hidden="true" />
+        </p>
+      </Link>
 
       {h.status === 'open' && !mine && (
         requested
-          ? <p role="status" className="mt-3 text-center text-sm font-semibold text-ok">অনুরোধ পাঠানো হয়েছে, উত্তরের অপেক্ষা…</p>
-          : <button type="button" onClick={() => requestHandoff(h.id)} className="mt-3 h-12 w-full rounded-[14px] bg-white font-bold text-ink">নিতে চাই · আমি পাব {taka(taker)}</button>
+          ? <p role="status" className="mt-3 text-center text-sm font-semibold text-ok">আপনি যাচ্ছি বলেছেন, উত্তরের অপেক্ষা…</p>
+          : <button type="button" onClick={() => requestHandoff(h.id)} className="mt-3 h-12 w-full rounded-[14px] bg-white font-bold text-ink">আমি যাচ্ছি · আমি পাব {taka(taker)}</button>
       )}
-
-      {h.status === 'open' && mine && (
-        <div className="mt-3 flex flex-col gap-2">
-          {h.requests.length === 0 && <p role="status" className="text-center text-sm text-mu">কেউ নিতে চাইলে এখানে দেখাবে…</p>}
-          {h.requests.filter((r) => r.status === 'new').map((r) => (
-            <div key={r.by} className="flex items-center gap-2 rounded-2xl bg-bg p-2.5">
-              <Avatar initial={r.by.slice(0, 1)} size={36} />
-              <p className="flex-1 text-sm font-bold">{r.by} নিতে চান</p>
-              <button type="button" onClick={() => declineRequest(h.id, r.by)} className="h-10 rounded-xl border-[1.5px] border-line px-3 text-sm font-bold">না</button>
-              <button type="button" onClick={() => { acceptRequest(h.id, r.by); success() }} className="h-10 rounded-xl bg-lime px-3.5 text-sm font-bold text-ink">নিন</button>
-            </div>
-          ))}
-          <button type="button" onClick={() => closeHandoff(h.id)} className="text-sm font-semibold text-mu">পোস্ট বন্ধ করুন</button>
-        </div>
-      )}
-
-      {h.status === 'taken' && (
-        <div className="mt-3 flex flex-col gap-2">
-          <p role="status" className={`rounded-2xl p-3 text-sm ${h.passengerOk ? 'bg-okbg text-ok' : 'bg-bg text-mu'}`}>
-            {h.passengerOk
-              ? <><Check size={14} className="mr-1 inline" aria-hidden="true" />যাত্রী {h.takenBy}-কে মেনে নিয়েছেন। ড্রাইভার ও গাড়ির তথ্য যাত্রীর কাছে গেছে।</>
-              : `যাত্রীর সম্মতির অপেক্ষা: ${h.takenBy ?? ''}-এর নাম ও গাড়ি যাত্রীকে দেখানো হয়েছে।`}
-          </p>
-          {myTrip && h.passengerOk && (
-            <button type="button" onClick={() => { completeHandoff(h.id); success() }} className="h-12 rounded-[14px] bg-lime font-bold text-ink">ট্রিপ শেষ, ক্যাশ পেয়েছি</button>
-          )}
-          {mine && h.passengerOk && <p className="text-xs text-mu">ট্রিপ শেষ হলে {h.takenBy} নিশ্চিত করলে আপনার {taka(giver)} খাতায় লেখা হবে।</p>}
-        </div>
-      )}
-
-      {h.status === 'done' && (
-        <p className="mt-3 rounded-2xl bg-okbg p-3 text-sm text-ok">
-          {mine ? `আপনার পাওনা ${taka(giver)} খাতায় লেখা হয়েছে` : myTrip ? `আপনার দেনা ${taka(giver)} খাতায় লেখা হয়েছে, সাপ্তাহিক বিলে কাটা যাবে` : 'সম্পন্ন'}
-        </p>
-      )}
+      {h.status === 'open' && !mine && !canChat(h) && <p className="mt-1.5 text-center text-xs text-mu">"আমি যাচ্ছি" বললে এই পোস্টের চ্যাটে যোগ দিতে পারবেন।</p>}
     </article>
   )
 }

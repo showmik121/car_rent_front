@@ -5,6 +5,7 @@ import ChooseRide from './pages/ChooseRide'
 import DriverProfile from './pages/DriverProfile'
 import Drivers from './pages/Drivers'
 import DriverCommunity from './pages/driver/Community'
+import DriverCommunityPost from './pages/driver/CommunityPost'
 import DriverDashboard from './pages/driver/Dashboard'
 import Home from './pages/Home'
 import MyTrip from './pages/MyTrip'
@@ -45,6 +46,7 @@ const router = createBrowserRouter([
       { path: 'bookings', element: <Placeholder title="বুকিং" /> },
       { path: 'return', element: <Placeholder title="ফিরতি পোস্ট" /> },
       { path: 'community', element: <DriverCommunity /> },
+      { path: 'community/:id', element: <DriverCommunityPost /> },
       { path: 'bill', element: <Placeholder title="সাপ্তাহিক বিল" /> },
     ],
   },
