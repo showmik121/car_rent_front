@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { RequireAuth } from './components/RequireAuth'
 import { DriverLayout, PassengerLayout, PlainLayout } from './components/Layout'
 import Chat from './pages/Chat'
 import ChooseRide from './pages/ChooseRide'
@@ -8,6 +9,7 @@ import DriverCommunity from './pages/driver/Community'
 import DriverCommunityPost from './pages/driver/CommunityPost'
 import DriverDashboard from './pages/driver/Dashboard'
 import Home from './pages/Home'
+import Login from './pages/Login'
 import MyTrip from './pages/MyTrip'
 import PlaceSearch from './pages/PlaceSearch'
 import Placeholder from './pages/Placeholder'
@@ -17,6 +19,10 @@ import ShareChat from './pages/ShareChat'
 import ShareNew from './pages/ShareNew'
 
 const router = createBrowserRouter([
+  { path: '/login', element: <Login /> },
+  {
+    element: <RequireAuth />,
+    children: [
   {
     element: <PassengerLayout />,
     children: [
@@ -48,6 +54,8 @@ const router = createBrowserRouter([
       { path: 'community', element: <DriverCommunity /> },
       { path: 'community/:id', element: <DriverCommunityPost /> },
       { path: 'bill', element: <Placeholder title="সাপ্তাহিক বিল" /> },
+    ],
+  },
     ],
   },
   { path: '*', element: <PlainLayout />, children: [{ path: '*', element: <Placeholder title="পেজ পাওয়া যায়নি" /> }] },

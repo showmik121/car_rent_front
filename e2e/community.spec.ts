@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 // গুগল ফন্ট না এলেও টেস্ট চলবে
-test.beforeEach(async ({ page }) => { await page.route('**/fonts.g*/**', (r) => r.abort()) })
+test.beforeEach(async ({ page }) => {
+  await page.route('**/fonts.g*/**', (r) => r.abort())
+  // লগইন করা অবস্থায় শুরু
+  await page.addInitScript(() => localStorage.setItem('garitrip-session', JSON.stringify({ phone: '01712345678', role: 'driver' })))
+})
 
 test('নিজের পোস্ট: নোটিফিকেশন, "আমি যাচ্ছি" রিকোয়েস্ট, নিন, কনফার্ম হয়ে বক্স লক', async ({ page }) => {
   await page.goto('/driver/community')

@@ -4,6 +4,7 @@ import { TimeSheet } from '../components/TimeSheet'
 import { setRoute, useRoute } from '../lib/route'
 import { formatWhen, setWhen, useWhen } from '../lib/schedule'
 import { Link, useNavigate } from 'react-router-dom'
+import { LogoutButton } from '../components/LogoutButton'
 import { MapSketch } from '../components/MapSketch'
 import { Avatar, CarImage, Chip, PrimaryButton } from '../components/ui'
 import { VEHICLES, VEHICLE_ORDER } from '../data/vehicles'
@@ -30,6 +31,7 @@ export default function Home() {
           <Bell size={21} />
           <span className="absolute right-3 top-[11px] h-2 w-2 rounded-full border-[1.5px] border-ink bg-lime" />
         </button>
+        <LogoutButton className="h-[46px] w-[46px] rounded-2xl bg-surf lg:hidden" />
       </header>
 
       <main className="px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start lg:gap-6">

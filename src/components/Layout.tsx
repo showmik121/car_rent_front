@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Clock, Home, List, Users, Wallet } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
+import { LogoutButton } from './LogoutButton'
 import { NotifToast } from './DriverNotify'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 
@@ -58,6 +59,7 @@ function TopNav({ items, driver }: { items: Item[]; driver?: boolean }) {
         <Link to={driver ? '/' : '/driver'} className="ml-auto rounded-full border border-line px-4 py-2 text-sm font-semibold text-mu hover:text-white">
           {driver ? 'যাত্রী হিসেবে দেখুন' : 'ড্রাইভার হিসেবে দেখুন'}
         </Link>
+        <LogoutButton label className="h-10 rounded-full px-3 text-sm font-semibold text-mu hover:text-white" />
       </div>
     </header>
   )

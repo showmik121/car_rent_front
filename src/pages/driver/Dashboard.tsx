@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftRight, ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import { getDriverStats, listDriverBookings } from '../../api'
+import { LogoutButton } from '../../components/LogoutButton'
 import { DriverBell } from '../../components/DriverNotify'
 import { Avatar } from '../../components/ui'
 import { bn, taka } from '../../lib/format'
@@ -25,7 +26,8 @@ export default function DriverDashboard() {
           <p className="text-[13px] text-mu">Toyota HiAce · ড্রাইভার</p>
         </div>
         <DriverBell />
-        <span className={`text-[13px] font-bold ${online ? 'text-ok' : 'text-mu'}`}>{online ? 'অনলাইন' : 'অফলাইন'}</span>
+        <LogoutButton className="h-11 w-11 rounded-2xl bg-surf lg:hidden" />
+        <span className={`hidden text-[13px] font-bold sm:inline ${online ? 'text-ok' : 'text-mu'}`}>{online ? 'অনলাইন' : 'অফলাইন'}</span>
         <button
           type="button"
           role="switch"
