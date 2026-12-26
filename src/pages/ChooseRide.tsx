@@ -13,7 +13,7 @@ import type { VehicleType } from '../types'
 
 /** আনুমানিক ভাড়ার ধাপ। কোনো ড্রাইভারের আসল ভাড়া নয়, সেটা বুকিং পাঠালে দেখায় */
 const RANGE: Record<VehicleType, [number, number]> = {
-  hiace: [2400, 2800], noah: [2300, 2600], premio: [2200, 2500], allion: [2300, 2600], axio: [2200, 2450], fielder: [2200, 2500],
+  hiace: [2700, 3000], noah: [2500, 2900], premio: [2400, 2700], allion: [2400, 2700], axio: [2200, 2500], fielder: [2200, 2500],
 }
 const rangeOne = (t: VehicleType) => rangeText(t)
 const money = (n: number) => `৳${bn(n.toLocaleString('en-US'))}`

@@ -13,7 +13,7 @@ export const DRIVERS: DriverPublic[] = [
 
 /** সার্ভারে থাকবে, পাবলিক API ফেরত দেবে না। শুধু বুকিং কোটে আসে। */
 export const PRIVATE_FARES: Record<string, number> = {
-  d1: 2400, d2: 2300, d3: 2350, d4: 2500, d5: 2200, d6: 2250, d7: 2500,
+  d1: 2800, d2: 2500, d3: 2700, d4: 2600, d5: 2300, d6: 2250, d7: 2900,
 }
 
 export const SHARE_POSTS: SeatSharePost[] = [
@@ -32,13 +32,13 @@ export const RETURN_POSTS: ReturnPost[] = [
 ]
 
 export const MY_TRIP: Trip = {
-  id: 't1', plate: 'ঢাকা মেট্রো ছ-১২-৩৪৫৬', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', vehicleType: 'hiace', model: 'Toyota HiAce', departAt: 'আজ বিকাল ৩:০০', agreedFare: 2300, step: 'departing',
+  id: 't1', plate: 'ঢাকা মেট্রো ছ-১২-৩৪৫৬', driverId: 'd1', driverName: 'করিম ভাই', driverInitial: 'ক', vehicleType: 'hiace', model: 'Toyota HiAce', departAt: 'আজ বিকাল ৩:০০', agreedFare: 2800, step: 'departing',
 }
 
 export const DRIVER_BOOKINGS: DriverBooking[] = [
   { id: 'b1', passengerName: 'সুমি আপা', passengerInitial: 'সু', when: 'আজ ৩:০০', passengers: 3, status: 'new' },
   { id: 'b2', passengerName: 'রফিক ভাই', passengerInitial: 'র', when: 'কাল ৮:০০', passengers: 2, status: 'pending' },
-  { id: 'b3', passengerName: 'নাজমা আপা', passengerInitial: 'না', when: 'আজ ১২:০০', passengers: 3, status: 'confirmed', agreedFare: 2300 },
+  { id: 'b3', passengerName: 'নাজমা আপা', passengerInitial: 'না', when: 'আজ ১২:০০', passengers: 3, status: 'confirmed', agreedFare: 2600 },
 ]
 
 export const DRIVER_STATS: DriverStats = { weekTrips: 18, rating: 4.9, dues: 900 }

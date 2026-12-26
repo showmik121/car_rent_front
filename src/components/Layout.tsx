@@ -15,6 +15,7 @@ const DRIVER: Item[] = [
   { to: '/driver', label: 'ড্যাশবোর্ড', icon: Home },
   { to: '/driver/bookings', label: 'বুকিং', icon: List },
   { to: '/driver/return', label: 'ফিরতি পোস্ট', icon: ArrowLeftRight },
+  { to: '/driver/community', label: 'কমিউনিটি', icon: Users },
   { to: '/driver/bill', label: 'বিল', icon: Wallet },
 ]
 
